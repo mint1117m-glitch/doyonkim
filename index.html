@@ -1,0 +1,3589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily News English Learning - AI Powered</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <div>
+                    <h1>📰 Daily News English</h1>
+                    <p>AI 기반 영어 뉴스 학습 플랫폼</p>
+                </div>
+                <div class="user-stats">
+                    <div class="stat-item">
+                        <strong id="totalPoints">0</strong>
+                        <span>포인트</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong id="streakDays">0</strong>
+                        <span>연속 학습</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong id="learnedWords">0</strong>
+                        <span>학습 단어</span>
+                    </div>
+                    <button onclick="showApiKeySettings()" style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); color: white; padding: 10px 15px; border-radius: 10px; cursor: pointer; font-size: 0.9em; backdrop-filter: blur(10px);">🔑 API 키 설정</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('news')">📰 오늘의 뉴스</button>
+            <button class="nav-tab" onclick="showSection('review')">🔄 복습 카드</button>
+            <button class="nav-tab" onclick="showSection('report')">📊 성장 리포트</button>
+            <button class="nav-tab" onclick="showSection('discuss')">💬 토론하기</button>
+            <button class="nav-tab" onclick="showSection('ai-assistant')">🤖 AI 어시스턴트</button>
+        </div>
+
+        <!-- 오늘의 뉴스 섹션 -->
+        <div id="news-section" class="content-section active">
+            <!-- API 키 입력 섹션 -->
+            <div id="api-key-section" style="background: linear-gradient(135deg, #5DADE2 0%, #3498DB 100%); padding: 20px; border-radius: 10px; margin-bottom: 20px; color: white;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <h3 style="margin: 0 0 5px 0; font-size: 1.2em;">🔑 NewsAPI 키 입력</h3>
+                        <p style="margin: 0; font-size: 0.9em; opacity: 0.9;">실제 뉴스를 보려면 NewsAPI 키가 필요합니다.</p>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="api-key-input" placeholder="여기에 API 키를 입력하세요" style="padding: 10px 15px; border: none; border-radius: 5px; font-size: 0.9em; min-width: 250px; flex: 1;">
+                        <button onclick="saveApiKeyFromInput()" style="padding: 10px 20px; background: white; color: var(--primary); border: none; border-radius: 5px; cursor: pointer; font-weight: bold; white-space: nowrap;">저장하고 뉴스 불러오기</button>
+                        <button onclick="hideApiKeySection()" style="padding: 10px 15px; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; cursor: pointer; white-space: nowrap;">닫기</button>
+                    </div>
+                </div>
+                <div style="margin-top: 10px; font-size: 0.85em; opacity: 0.8;">
+                    💡 뉴스 API 키 발급 방법:
+                    <ul style="margin: 5px 0 0 20px; padding: 0;">
+                        <li><a href="https://newsapi.org/register" target="_blank" style="color: white; text-decoration: underline;">NewsAPI.org</a> - 무료 (개발용, 하루 100회 제한)</li>
+                        <li><a href="https://www.mediastack.com/signup" target="_blank" style="color: white; text-decoration: underline;">MediaStack</a> - 무료 플랜 제공</li>
+                        <li><a href="https://currentsapi.services/en/register" target="_blank" style="color: white; text-decoration: underline;">Currents API</a> - 무료 플랜 제공</li>
+                        <li><a href="https://newsdata.io/register" target="_blank" style="color: white; text-decoration: underline;">NewsData.io</a> - 무료 플랜 제공</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-size: 0.9em;">⚠️ 광고나 가짜 기사가 포함될 수 있습니다. 다른 API를 시도해보세요!</p>
+                </div>
+            </div>
+
+            <div class="today-keywords">
+                <h3>🌟 오늘의 키워드</h3>
+                <div class="keywords-list" id="keywordsList"></div>
+            </div>
+
+            <div class="article-filters">
+                <span style="font-weight: bold; color: var(--text-dark);">주제별 필터:</span>
+                <button class="filter-btn active" onclick="filterArticles('all')">전체</button>
+                <button class="filter-btn" onclick="filterArticles('technology')" data-category="technology">
+                    <span id="tech-sub-icon">📰</span> 기술
+                </button>
+                <button class="filter-btn" onclick="filterArticles('business')" data-category="business">
+                    <span id="business-sub-icon">📰</span> 비즈니스
+                </button>
+                <button class="filter-btn" onclick="filterArticles('environment')" data-category="environment">
+                    <span id="env-sub-icon">📰</span> 환경
+                </button>
+                <button class="filter-btn" onclick="filterArticles('health')" data-category="health">
+                    <span id="health-sub-icon">📰</span> 건강
+                </button>
+                <button class="filter-btn" onclick="filterArticles('sports')" data-category="sports">
+                    <span id="sports-sub-icon">📰</span> 스포츠
+                </button>
+                <button class="filter-btn" onclick="fetchRealNews()" style="background: var(--primary); color: white; margin-left: 10px;">🔄 새로고침</button>
+                <button class="filter-btn" onclick="showSubscriptionManager()" style="background: var(--secondary); color: white; margin-left: 10px;">⭐ 구독 관리</button>
+            </div>
+
+            <div class="difficulty-selector">
+                <span style="font-weight: bold; color: var(--text-dark); margin-right: 10px;">난이도:</span>
+                <button class="difficulty-btn active" onclick="setDifficulty('easy')">쉬운 버전</button>
+                <button class="difficulty-btn" onclick="setDifficulty('original')">원문 버전</button>
+            </div>
+
+            <div id="articles-container"></div>
+        </div>
+
+        <!-- 복습 카드 섹션 -->
+        <div id="review-section" class="content-section">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">🔄 복습 카드</h2>
+            <p style="margin-bottom: 20px; color: var(--text-light);">북마크한 단어들을 복습해보세요. 카드를 클릭하면 뜻을 확인할 수 있습니다.</p>
+            <div class="review-cards" id="reviewCards"></div>
+        </div>
+
+        <!-- 성장 리포트 섹션 -->
+        <div id="report-section" class="content-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: var(--primary); margin: 0;">📊 성장 리포트</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button class="filter-btn active" onclick="showReportPeriod('weekly')" id="weeklyReportBtn">주간</button>
+                    <button class="filter-btn" onclick="showReportPeriod('monthly')" id="monthlyReportBtn">월간</button>
+                </div>
+            </div>
+            
+            <!-- 주간 리포트 -->
+            <div id="weekly-report" class="report-period">
+                <div class="report-section">
+                    <div class="report-card">
+                        <h3>📈 주간 학습 통계</h3>
+                        <div class="stat-chart" id="weeklyChart"></div>
+                    </div>
+                    <div class="report-card">
+                        <h3>📚 학습한 단어 수</h3>
+                        <div style="font-size: 3em; color: var(--primary); text-align: center; margin: 20px 0;" id="totalWordsCount">0</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%;" id="wordsProgress">0%</div>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <h3>🎯 평균 퀴즈 점수</h3>
+                        <div style="font-size: 3em; color: var(--success); text-align: center; margin: 20px 0;" id="avgScore">0%</div>
+                        <p style="text-align: center; color: var(--text-light);">지난 7일간 평균</p>
+                    </div>
+                    <div class="report-card">
+                        <h3>📰 읽은 뉴스 기사</h3>
+                        <div style="font-size: 3em; color: var(--secondary); text-align: center; margin: 20px 0;" id="readArticles">0</div>
+                        <p style="text-align: center; color: var(--text-light);">이번 주 읽은 기사 수</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 월간 리포트 -->
+            <div id="monthly-report" class="report-period" style="display: none;">
+                <div class="report-section">
+                    <div class="report-card">
+                        <h3>📅 이번 달 요약</h3>
+                        <div style="font-size: 2em; color: var(--primary); text-align: center; margin: 20px 0;" id="monthlyArticles">0</div>
+                        <p style="text-align: center; color: var(--text-light);">읽은 기사</p>
+                        <div style="font-size: 2em; color: var(--success); text-align: center; margin: 20px 0;" id="monthlyWords">0</div>
+                        <p style="text-align: center; color: var(--text-light);">학습한 단어</p>
+                        <div style="font-size: 2em; color: var(--secondary); text-align: center; margin: 20px 0;" id="monthlyScore">0%</div>
+                        <p style="text-align: center; color: var(--text-light);">평균 퀴즈 점수</p>
+                    </div>
+                    <div class="report-card">
+                        <h3>🏆 획득한 배지</h3>
+                        <div id="badgesContainer" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
+                            <p style="color: var(--text-light); width: 100%; text-align: center;">아직 배지가 없습니다.</p>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <h3>📊 월간 차트</h3>
+                        <div class="stat-chart" id="monthlyChart"></div>
+                    </div>
+                    <div class="report-card">
+                        <h3>💾 리포트 저장</h3>
+                        <p style="color: var(--text-light); margin-bottom: 15px;">이번 달 리포트를 저장하여 나중에 확인할 수 있습니다.</p>
+                        <button class="action-btn" onclick="saveMonthlyReport()" style="width: 100%;">📥 이번 달 리포트 저장</button>
+                        <div id="savedReports" style="margin-top: 20px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 어시스턴트 섹션 -->
+        <div id="ai-assistant-section" class="content-section">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">🤖 AI 어시스턴트</h2>
+            
+            <!-- AI API 키 설정 섹션 -->
+            <div style="background: linear-gradient(135deg, #5DADE2 0%, #3498DB 100%); padding: 20px; border-radius: 10px; margin-bottom: 20px; color: white;">
+                <h3 style="margin: 0 0 10px 0; font-size: 1.2em;">🔑 AI API 키 설정</h3>
+                <p style="margin: 0 0 15px 0; font-size: 0.9em; opacity: 0.9;">AI 질문 기능을 사용하려면 OpenAI API 키가 필요합니다.</p>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <input type="text" id="openai-api-key-input" placeholder="OpenAI API 키를 입력하세요 (sk-...)" style="padding: 10px 15px; border: none; border-radius: 5px; font-size: 0.9em; min-width: 300px; flex: 1;">
+                    <button onclick="saveOpenAIKey()" style="padding: 10px 20px; background: white; color: var(--primary); border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">저장</button>
+                </div>
+                <div style="margin-top: 10px; font-size: 0.85em; opacity: 0.8;">
+                    💡 <a href="https://platform.openai.com/api-keys" target="_blank" style="color: white; text-decoration: underline;">OpenAI Platform</a>에서 API 키를 발급받을 수 있습니다. (무료 크레딧 제공)
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                <!-- 기사 질문 섹션 -->
+                <div class="report-card">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">📰 기사에 대해 질문하기</h3>
+                    <p style="color: var(--text-light); margin-bottom: 15px;">읽고 있는 기사에 대해 AI에게 질문해보세요!</p>
+                    <select id="articleSelect" style="width: 100%; padding: 10px; border: 2px solid var(--primary); border-radius: 8px; margin-bottom: 15px; font-size: 14px;">
+                        <option value="">기사를 선택하세요...</option>
+                    </select>
+                    <textarea id="articleQuestion" placeholder="예: 이 기사의 주요 내용을 요약해줘 / 이 기사에서 사용된 어휘를 설명해줘 / 이 기사와 관련된 배경지식을 알려줘" style="width: 100%; padding: 12px; border: 2px solid var(--primary); border-radius: 8px; min-height: 100px; font-size: 14px; margin-bottom: 15px; resize: vertical;"></textarea>
+                    <button class="action-btn" onclick="askArticleQuestion()" style="width: 100%; background: var(--primary); color: white;">
+                        💬 질문하기
+                    </button>
+                    <div id="articleAnswer" style="margin-top: 20px; padding: 15px; background: var(--bg-light); border-radius: 10px; min-height: 100px; display: none;">
+                        <div style="font-weight: bold; color: var(--primary); margin-bottom: 10px;">🤖 AI 답변:</div>
+                        <div id="articleAnswerText" style="line-height: 1.6; color: var(--text-dark);"></div>
+                    </div>
+                </div>
+                
+                <!-- 추천 기사 섹션 -->
+                <div class="report-card">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">⭐ AI 추천 기사</h3>
+                    <p style="color: var(--text-light); margin-bottom: 15px;">당신의 학습 패턴을 분석하여 맞춤 기사를 추천해드립니다!</p>
+                    <button class="action-btn" onclick="getRecommendedArticles()" style="width: 100%; background: var(--secondary); color: white; margin-bottom: 15px;">
+                        🎯 추천 받기
+                    </button>
+                    <div id="recommendedArticles" style="display: none;">
+                        <div style="font-weight: bold; color: var(--primary); margin-bottom: 10px;">📚 추천 기사:</div>
+                        <div id="recommendedArticlesList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 토론 섹션 -->
+        <div id="discuss-section" class="content-section">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">💬 뉴스 토론하기</h2>
+            <div class="discussion-section">
+                <div style="margin-bottom: 20px; padding: 15px; background: var(--bg-light); border-radius: 10px;">
+                    <label style="display: block; margin-bottom: 10px; font-weight: bold; color: var(--primary);">📰 토론할 기사 선택:</label>
+                    <select id="discussionArticleSelect" style="width: 100%; padding: 12px; border: 2px solid var(--primary); border-radius: 8px; font-size: 14px; background: white;" onchange="setDiscussionArticle(this.value)">
+                        <option value="">기사를 선택하세요...</option>
+                    </select>
+                    <div id="selectedArticleInfo" style="margin-top: 15px; padding: 10px; background: white; border-radius: 5px; display: none;">
+                        <div id="selectedArticleTitle" style="font-weight: bold; color: var(--primary); margin-bottom: 5px;"></div>
+                        <div id="selectedArticleCategory" style="font-size: 0.9em; color: var(--text-light);"></div>
+                    </div>
+                </div>
+                <div class="discussion-input-group">
+                    <textarea class="discussion-input" placeholder="기사를 선택한 후 의견이나 질문을 남겨보세요..." id="discussionInput" disabled></textarea>
+                    <button class="action-btn btn-discuss" onclick="postComment()" id="discussionSubmitBtn" disabled>댓글 등록</button>
+                </div>
+                <div class="discussion-comments" id="discussionComments">
+                    <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                        <div style="font-size: 2em; margin-bottom: 10px;">💬</div>
+                        <p>위에서 토론할 기사를 선택해주세요.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 퀴즈 모달 -->
+    <div class="quiz-modal" id="quizModal">
+        <div class="quiz-content">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">📝 뉴스 이해도 테스트</h2>
+            <div id="quizContainer"></div>
+        </div>
+    </div>
+
+    <!-- 원본 기사 모달 -->
+    <div class="quiz-modal" id="originalArticleModal">
+        <div class="quiz-content" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+            <button class="close-btn" onclick="closeOriginalArticle()" style="position: sticky; top: 0; z-index: 10; background: var(--danger); color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; float: right; margin-bottom: 10px;">✕ 닫기</button>
+            <div id="originalArticleContainer"></div>
+        </div>
+    </div>
+
+    <!-- 사이드바 (단어장) -->
+    <div class="sidebar" id="bookmarkSidebar">
+        <div class="sidebar-header">
+            <h3 style="color: var(--primary);">📚 단어장</h3>
+            <button class="close-btn" onclick="toggleBookmarkSidebar()">&times;</button>
+        </div>
+        <div id="bookmarkList"></div>
+    </div>
+
+    <script>
+        // 전역 데이터
+        let userData = {
+            points: 0,
+            streakDays: 0,
+            learnedWords: 0,
+            bookmarkedWords: new Map(),
+            quizScores: [],
+            readArticles: [],
+            lastStudyDate: null,
+            discussionThreads: {},
+            subscriptions: [], // 주제별 구독 목록
+            level: 1, // 레벨 시스템
+            badges: [], // 획득한 배지
+            monthlyReports: [] // 월간 리포트 저장
+        };
+
+        let currentDifficulty = 'easy';
+        let currentFilter = 'all';
+        let currentArticleId = null;
+        let currentQuiz = null;
+        let audioPlaying = false;
+        let currentDiscussionArticleId = null;
+        const wordCache = new Map();
+        const pendingWordRequests = new Map();
+        const htmlDecoder = document.createElement('textarea');
+        let cachedEnglishVoice = null;
+        let voicesInitialized = false;
+
+        function loadSpeechVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return;
+
+            const preferred = voices.find(voice => voice.lang && voice.lang.toLowerCase().startsWith('en-us'))
+                || voices.find(voice => voice.lang && voice.lang.toLowerCase().startsWith('en'))
+                || voices[0];
+
+            if (preferred) {
+                cachedEnglishVoice = preferred;
+            }
+            voicesInitialized = true;
+        }
+
+        function ensureSpeechVoicesLoaded() {
+            if (!('speechSynthesis' in window)) return;
+            if (!voicesInitialized) {
+                loadSpeechVoices();
+                if (!voicesInitialized) {
+                    window.speechSynthesis.onvoiceschanged = () => {
+                        loadSpeechVoices();
+                    };
+                }
+            }
+        }
+
+        function speakWord(word) {
+            if (!('speechSynthesis' in window)) return;
+            const text = (word || '').trim();
+            if (text === '') return;
+
+            ensureSpeechVoicesLoaded();
+
+            if (!audioPlaying) {
+                window.speechSynthesis.cancel();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            if (cachedEnglishVoice) {
+                utterance.voice = cachedEnglishVoice;
+            }
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 뉴스 데이터 (API에서 로드됨)
+        let newsData = [];
+
+        // API 키 관리
+        function getApiKey() {
+            // 사용자가 저장한 키가 있으면 우선 사용
+            const savedKey = localStorage.getItem('newsApiKey');
+            if (savedKey && savedKey.trim().length > 0) {
+                return savedKey;
+            }
+            // 기본 API 키 (사용자가 제공한 키)
+            const defaultKey = '94142568c4fb42ee9d304be4e0818957';
+            return defaultKey;
+        }
+
+        function setApiKey(key) {
+            try {
+                if (key && key.trim().length > 0) {
+                    // localStorage에 직접 저장
+                    localStorage.setItem('newsApiKey', key.trim());
+                    localStorage.setItem('newsApiKeySaved', 'true'); // 사용자가 저장한 키임을 표시
+                    console.log('✅ setApiKey: 키 저장 완료');
+                } else {
+                    localStorage.removeItem('newsApiKey');
+                    localStorage.setItem('newsApiKeySaved', 'false');
+                    console.log('✅ setApiKey: 키 제거 완료');
+                }
+            } catch (error) {
+                console.error('❌ setApiKey 오류:', error);
+                throw error;
+            }
+        }
+
+        // NewsAPI에서 실제 뉴스 가져오기
+        async function fetchRealNews() {
+            const container = document.getElementById('articles-container');
+            const apiKey = getApiKey();
+            
+            console.log('🔍 fetchRealNews 시작, API 키:', apiKey ? apiKey.substring(0, 10) + '...' : '없음');
+            
+            // 로딩 표시
+            if (container) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-light);"><div style="font-size: 2em; margin-bottom: 20px;">⏳</div><p>뉴스를 불러오는 중...</p><p style="font-size: 0.8em; margin-top: 10px;">잠시만 기다려주세요...</p></div>';
+            }
+            
+            // API 키가 없으면 입력 섹션 표시
+            if (!apiKey || apiKey.trim().length === 0) {
+                console.warn('⚠️ API 키가 없습니다');
+                showApiKeySection();
+                if (container) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                            <div style="font-size: 2em; margin-bottom: 20px;">🔑</div>
+                            <p style="margin-bottom: 20px; font-size: 1.1em; color: var(--text-dark);">NewsAPI 키가 필요합니다</p>
+                            <p style="margin-bottom: 20px;">위의 입력란에 API 키를 입력해주세요. (한 번 저장하면 자동으로 사용됩니다)</p>
+                            <button onclick="showApiKeySettings()" style="padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1em;">API 키 입력하기</button>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            try {
+                console.log('📡 API 호출 시작...');
+                const allArticles = [];
+                let articleId = 1;
+
+                // 여러 프록시 서버 시도 (더 안정적인 순서)
+                const proxyServers = [
+                    { url: 'https://api.allorigins.win/get?url=', name: 'AllOrigins' },
+                    { url: 'https://api.codetabs.com/v1/proxy?quest=', name: 'CodeTabs' }
+                ];
+
+                // 카테고리별로 뉴스 가져오기
+                const categories = {
+                    'technology': 'technology',
+                    'business': 'business',
+                    'health': 'health',
+                    'sports': 'sports',
+                    'environment': 'science'
+                };
+
+                // 각 카테고리별로 뉴스 가져오기
+                for (const [key, category] of Object.entries(categories)) {
+                    let success = false;
+                    console.log(`📰 ${key} 카테고리 뉴스 가져오는 중...`);
+                    
+                    for (const proxy of proxyServers) {
+                        try {
+                            const apiUrl = `https://newsapi.org/v2/top-headlines?category=${category}&language=en&pageSize=3&apiKey=${apiKey}`;
+                            let response, data;
+                            
+                            console.log(`  → ${proxy.name} 프록시 시도 중...`);
+                            
+                            if (proxy.url.includes('allorigins')) {
+                                response = await fetch(proxy.url + encodeURIComponent(apiUrl));
+                                if (!response.ok) {
+                                    console.warn(`  ❌ ${proxy.name} 응답 실패: ${response.status}`);
+                                    continue;
+                                }
+                                data = await response.json();
+                                if (data.contents) {
+                                    data = JSON.parse(data.contents);
+                                }
+                            } else if (proxy.url.includes('codetabs')) {
+                                response = await fetch(proxy.url + encodeURIComponent(apiUrl));
+                                if (!response.ok) {
+                                    console.warn(`  ❌ ${proxy.name} 응답 실패: ${response.status}`);
+                                    continue;
+                                }
+                                data = await response.json();
+                            }
+                            
+                            if (data) {
+                                if (data.status === 'error') {
+                                    console.error(`  ❌ API 오류: ${data.message || 'Unknown error'}`);
+                                    continue;
+                                }
+                                
+                                if (data.articles && Array.isArray(data.articles) && data.articles.length > 0) {
+                                    console.log(`  ✅ ${proxy.name} 성공! ${data.articles.length}개 기사 발견`);
+                                    data.articles.forEach(article => {
+                                        if (article.title && article.description && article.title !== '[Removed]') {
+                                            // 광고나 가짜 기사 필터링
+                                            const titleLower = article.title.toLowerCase();
+                                            const descLower = (article.description || '').toLowerCase();
+                                            
+                                            const spamKeywords = ['click here', 'buy now', 'limited offer', 'act now', 
+                                                'free download', 'make money', 'earn money', 'work from home',
+                                                'weight loss', 'miracle', 'guaranteed', 'no credit check',
+                                                'winner', 'congratulations', 'prize', 'lottery', 'advertisement',
+                                                'sponsored', 'promo', 'discount', 'sale', 'deal'];
+                                            
+                                            const isSpam = spamKeywords.some(keyword => 
+                                                titleLower.includes(keyword) || descLower.includes(keyword)
+                                            );
+                                            
+                                            const isTooShort = !article.description || article.description.length < 50;
+                                            
+                                            if (!isSpam && !isTooShort) {
+                                                // content가 없으면 description 사용
+                                                if (!article.content) {
+                                                    article.content = (article.description || '') + ' ' + (article.description || '');
+                                                }
+                                                const converted = convertNewsToFormat(article, articleId++, key);
+                                                if (converted) {
+                                                    allArticles.push(converted);
+                                                }
+                                            }
+                                        }
+                                    });
+                                    success = true;
+                                    break; // 성공하면 다음 프록시 시도 안 함
+                                } else {
+                                    console.warn(`  ⚠️ ${proxy.name}: 기사가 없습니다`);
+                                }
+                            }
+                        } catch (err) {
+                            console.error(`  ❌ ${proxy.name} 오류:`, err.message);
+                            continue;
+                        }
+                    }
+                    if (!success) {
+                        console.warn(`  ⚠️ ${key} 카테고리: 모든 프록시 실패`);
+                    }
+                }
+
+                // 일반 뉴스도 가져오기 (최소 5개는 확보)
+                if (allArticles.length < 5) {
+                    console.log(`📰 일반 뉴스 가져오는 중... (현재 ${allArticles.length}개)`);
+                    for (const proxy of proxyServers) {
+                        try {
+                            const apiUrl = `https://newsapi.org/v2/top-headlines?language=en&pageSize=10&apiKey=${apiKey}`;
+                            let response, data;
+                            
+                            console.log(`  → ${proxy.name} 프록시로 일반 뉴스 시도...`);
+                            
+                            if (proxy.url.includes('allorigins')) {
+                                response = await fetch(proxy.url + encodeURIComponent(apiUrl));
+                                if (!response.ok) continue;
+                                data = await response.json();
+                                if (data.contents) {
+                                    data = JSON.parse(data.contents);
+                                }
+                            } else if (proxy.url.includes('codetabs')) {
+                                response = await fetch(proxy.url + encodeURIComponent(apiUrl));
+                                if (!response.ok) continue;
+                                data = await response.json();
+                            }
+                            
+                            if (data && data.articles && Array.isArray(data.articles)) {
+                                console.log(`  ✅ 일반 뉴스 ${data.articles.length}개 발견`);
+                                data.articles.forEach(article => {
+                                    if (article.title && article.description && article.title !== '[Removed]') {
+                                        // 광고나 가짜 기사 필터링
+                                        const titleLower = article.title.toLowerCase();
+                                        const descLower = (article.description || '').toLowerCase();
+                                        
+                                        const spamKeywords = ['click here', 'buy now', 'limited offer', 'act now', 
+                                            'free download', 'make money', 'earn money', 'work from home',
+                                            'weight loss', 'miracle', 'guaranteed', 'no credit check',
+                                            'winner', 'congratulations', 'prize', 'lottery', 'advertisement',
+                                            'sponsored', 'promo', 'discount', 'sale', 'deal'];
+                                        
+                                        const isSpam = spamKeywords.some(keyword => 
+                                            titleLower.includes(keyword) || descLower.includes(keyword)
+                                        );
+                                        
+                                        const isTooShort = !article.description || article.description.length < 50;
+                                        
+                                        if (!isSpam && !isTooShort) {
+                                            const exists = allArticles.find(a => a.title === article.title);
+                                            if (!exists) {
+                                                if (!article.content) {
+                                                    article.content = (article.description || '') + ' ' + (article.description || '');
+                                                }
+                                                const category = determineCategory(article);
+                                                const converted = convertNewsToFormat(article, articleId++, category);
+                                                if (converted && allArticles.length < 20) {
+                                                    allArticles.push(converted);
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+                                if (allArticles.length >= 5) break;
+                            }
+                        } catch (err) {
+                            console.error(`  ❌ 일반 뉴스 가져오기 실패:`, err.message);
+                            continue;
+                        }
+                    }
+                }
+
+                console.log(`📊 총 ${allArticles.length}개 기사 수집 완료`);
+                
+                if (allArticles.length > 0) {
+                    newsData = allArticles;
+                    displayArticles();
+                    updateKeywords();
+                    console.log(`✅ 성공! ${allArticles.length}개 뉴스 기사 표시됨`);
+                } else {
+                    console.error('❌ 뉴스 기사가 없습니다');
+                    throw new Error('뉴스를 불러올 수 없습니다. 브라우저 콘솔(F12)을 확인해주세요.');
+                }
+            } catch (error) {
+                console.error('Error fetching news:', error);
+                const errorMsg = error.message || '알 수 없는 오류가 발생했습니다.';
+                if (container) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: var(--danger);">
+                            <div style="font-size: 2em; margin-bottom: 20px;">⚠️</div>
+                            <p style="margin-bottom: 20px; font-size: 1.1em;">뉴스를 불러오는 중 오류가 발생했습니다.</p>
+                            <p style="margin-bottom: 20px; font-size: 0.9em; color: var(--text-light);">${errorMsg}</p>
+                            <div style="margin-top: 20px;">
+                                <button onclick="fetchRealNews()" style="padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer; margin-right: 10px; font-size: 1em;">🔄 다시 시도</button>
+                                <button onclick="showApiKeySettings()" style="padding: 10px 20px; background: var(--secondary); color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1em;">🔑 API 키 설정</button>
+                            </div>
+                            <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px; color: #856404; font-size: 0.85em;">
+                                <strong>💡 팁:</strong> NewsAPI는 개발 환경에서만 작동합니다. 
+                                <br>브라우저 콘솔(F12)에서 오류 메시지를 확인해주세요.
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // 뉴스 기사를 기존 형식으로 변환
+        function convertNewsToFormat(article, id, category) {
+            // title이 없으면 제외
+            if (!article.title || article.title === '[Removed]') {
+                return null;
+            }
+
+            // content가 없으면 description 사용
+            let content = article.content || article.description || '';
+            if (!content || content.length < 50) {
+                // description도 짧으면 title을 반복해서 사용
+                content = article.title + '. ' + (article.description || article.title);
+            }
+
+            // 내용 정리 (HTML 태그 제거, 요약 생성)
+            const cleanContent = content.replace(/<[^>]*>/g, '').replace(/\[.*?\]/g, '').replace(/\+/g, ' ').trim();
+            if (cleanContent.length < 50) {
+                return null; // 너무 짧은 기사는 제외
+            }
+            
+            const summary = cleanContent.substring(0, 150) + (cleanContent.length > 150 ? '...' : '');
+            
+            // 쉬운 버전 생성 (간단한 문장으로 변환)
+            const easyContent = simplifyText(cleanContent.substring(0, 500));
+            
+            // 키워드 추출
+            const keywords = extractKeywords(cleanContent);
+            
+            // 단어 목록 생성 (주요 단어들)
+            const words = extractImportantWords(cleanContent);
+            
+            // 퀴즈 생성
+            const quiz = generateQuiz(article.title, cleanContent);
+
+            return {
+                id: id,
+                title: article.title,
+                category: category || 'business',
+                date: new Date(article.publishedAt || Date.now()).toLocaleDateString('ko-KR'),
+                summary: summary,
+                originalUrl: article.url || null,
+                originalContent: cleanContent, // 전체 원본 내용 저장
+                easy: {
+                    content: easyContent,
+                    keywords: keywords.slice(0, 5)
+                },
+                original: {
+                    content: cleanContent.substring(0, 1000),
+                    keywords: keywords
+                },
+                words: words,
+                quiz: quiz
+            };
+        }
+
+        // 텍스트 단순화 (쉬운 버전 생성)
+        function simplifyText(text) {
+            // 복잡한 문장을 간단하게 변환
+            let simplified = text
+                .replace(/[.,;:!?]/g, '.')
+                .split('.')
+                .filter(s => s.trim().length > 20)
+                .slice(0, 5)
+                .map(s => s.trim() + '.')
+                .join(' ');
+            
+            return simplified || text.substring(0, 300);
+        }
+
+        // 키워드 추출
+        function extractKeywords(text) {
+            const words = text.toLowerCase()
+                .replace(/[^\w\s]/g, ' ')
+                .split(/\s+/)
+                .filter(w => w.length > 4);
+            
+            const frequency = {};
+            words.forEach(word => {
+                frequency[word] = (frequency[word] || 0) + 1;
+            });
+            
+            return Object.entries(frequency)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10)
+                .map(([word]) => word);
+        }
+
+        // 중요한 단어 추출 (단어장용)
+        function extractImportantWords(text) {
+            const commonWords = new Set(['the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'as', 'is', 'are', 'was', 'were', 'been', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'this', 'that', 'these', 'those', 'a', 'an']);
+            
+            const words = text.toLowerCase()
+                .replace(/[^\w\s]/g, ' ')
+                .split(/\s+/)
+                .filter(w => w.length > 5 && !commonWords.has(w));
+            
+            const uniqueWords = [...new Set(words)].slice(0, 10);
+            
+            return uniqueWords.map(word => ({
+                word: word,
+                meaning: `[자동 번역] ${word}`,
+                example: `Example: ${word}`
+            }));
+        }
+
+        // 카테고리 결정
+        function determineCategory(article) {
+            const title = (article.title || '').toLowerCase();
+            const content = (article.content || '').toLowerCase();
+            const combined = title + ' ' + content;
+            
+            if (combined.match(/\b(tech|ai|software|computer|digital|internet|app|startup)\b/)) {
+                return 'technology';
+            } else if (combined.match(/\b(business|company|market|economy|trade|stock|finance)\b/)) {
+                return 'business';
+            } else if (combined.match(/\b(health|medical|doctor|hospital|disease|treatment|patient)\b/)) {
+                return 'health';
+            } else if (combined.match(/\b(sport|game|player|team|match|championship|olympic)\b/)) {
+                return 'sports';
+            } else if (combined.match(/\b(climate|environment|green|pollution|emission|carbon|renewable)\b/)) {
+                return 'environment';
+            }
+            return 'business';
+        }
+
+        // 퀴즈 생성
+        function generateQuiz(title, content) {
+            return [
+                {
+                    question: "What is the main topic of this article?",
+                    options: [title.substring(0, 30) + "...", "A different topic", "Another subject", "Something else"],
+                        correct: 0
+                    },
+                    {
+                    question: "When was this article published?",
+                    options: ["Today", "Yesterday", "Last week", "Last month"],
+                        correct: 0
+                    },
+                    {
+                    question: "What category does this article belong to?",
+                    options: ["Technology", "Business", "Health", "Sports"],
+                        correct: 0
+                    }
+            ];
+        }
+
+        // 샘플 뉴스 로드 (API 실패 시)
+        function loadSampleNews() {
+            newsData = [
+                {
+                    id: 1,
+                    title: "Sample News Article",
+                    category: "technology",
+                date: new Date().toLocaleDateString('ko-KR'),
+                    summary: "This is a sample news article. Please set up your NewsAPI key to see real news.",
+                easy: {
+                        content: "This is a sample news article. Please set up your NewsAPI key to see real news. You can get a free API key from newsapi.org.",
+                        keywords: ["sample", "news", "article"]
+                },
+                original: {
+                        content: "This is a sample news article. Please set up your NewsAPI key to see real news. You can get a free API key from newsapi.org. The API key allows you to access real-time news from various sources.",
+                        keywords: ["sample", "news", "article", "API", "key"]
+                },
+                words: [
+                        { word: "sample", meaning: "샘플", example: "This is a sample article." },
+                        { word: "article", meaning: "기사", example: "Read the article carefully." }
+                ],
+                quiz: [
+                    {
+                            question: "What is this?",
+                            options: ["A real news", "A sample article", "A story", "A book"],
+                        correct: 1
+                    }
+                ]
+            }
+        ];
+            displayArticles();
+        }
+
+        // API 키 설정 표시
+        function showApiKeySettings() {
+            const apiKeySection = document.getElementById('api-key-section');
+            const apiKeyInput = document.getElementById('api-key-input');
+            const currentKey = getApiKey();
+            
+            if (apiKeySection) {
+                apiKeySection.style.display = 'block';
+                if (apiKeyInput) {
+                    apiKeyInput.value = currentKey || '';
+                    apiKeyInput.focus();
+                }
+            } else {
+                // 폴백: prompt 사용
+                const newKey = prompt(`현재 API 키: ${currentKey ? '설정됨' : '없음'}\n\n새로운 API 키를 입력하세요 (취소하려면 빈 값 입력):`, currentKey);
+                if (newKey !== null) {
+                    if (newKey.trim()) {
+                        setApiKey(newKey.trim());
+                        alert('API 키가 저장되었습니다. 뉴스를 다시 불러옵니다.');
+                        fetchRealNews();
+                    } else {
+                        setApiKey('');
+                        alert('API 키가 제거되었습니다.');
+                    }
+                }
+            }
+        }
+
+        // API 키 입력 섹션 숨기기
+        function hideApiKeySection() {
+            const apiKeySection = document.getElementById('api-key-section');
+            if (apiKeySection) {
+                apiKeySection.style.display = 'none';
+            }
+        }
+
+        // 입력 필드에서 API 키 저장
+        function saveApiKeyFromInput() {
+            try {
+                const apiKeyInput = document.getElementById('api-key-input');
+                if (!apiKeyInput) {
+                    alert('입력 필드를 찾을 수 없습니다. 페이지를 새로고침해주세요.');
+                    return;
+                }
+                
+                const key = apiKeyInput.value.trim();
+                if (!key) {
+                    alert('API 키를 입력해주세요.');
+                    apiKeyInput.focus();
+                    return;
+                }
+                
+                // localStorage에 직접 저장 (명시적으로)
+                try {
+                    // 먼저 저장
+                    localStorage.setItem('newsApiKey', key);
+                    localStorage.setItem('newsApiKeySaved', 'true');
+                    
+                    // 즉시 다시 읽어서 확인
+                    const saved = localStorage.getItem('newsApiKey');
+                    const savedFlag = localStorage.getItem('newsApiKeySaved');
+                    
+                    console.log('💾 저장 시도:', {
+                        입력한키: key.substring(0, 10) + '...',
+                        저장된키: saved ? saved.substring(0, 10) + '...' : '없음',
+                        플래그: savedFlag
+                    });
+                    
+                    if (saved === key && savedFlag === 'true') {
+                        console.log('✅ API 키 localStorage 저장 성공!');
+                        
+                        // setApiKey도 호출 (이중 저장으로 확실하게)
+                        setApiKey(key);
+                        
+                        // 성공 메시지
+                        alert('✅ API 키가 저장되었습니다!\n\n이제 페이지를 새로고침해도 자동으로 사용됩니다.');
+                    } else {
+                        console.error('❌ API 키 저장 실패 - 저장 확인 실패');
+                        console.error('입력:', key, '저장됨:', saved, '플래그:', savedFlag);
+                        alert('⚠️ 저장에 실패했습니다. 브라우저 설정을 확인해주세요.');
+                        return;
+                    }
+                } catch (storageError) {
+                    console.error('❌ localStorage 저장 오류:', storageError);
+                    alert('⚠️ 브라우저 저장소에 저장할 수 없습니다.\n\n브라우저 설정에서 쿠키/저장소가 허용되어 있는지 확인해주세요.');
+                    return;
+                }
+                
+                hideApiKeySection();
+                
+                // 성공 메시지와 함께 뉴스 로드
+                const container = document.getElementById('articles-container');
+                if (container) {
+                    container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--success);"><div style="font-size: 2em; margin-bottom: 20px;">✅</div><p>API 키가 저장되었습니다! 이제 새로고침해도 자동으로 사용됩니다.</p><p style="margin-top: 10px;">뉴스를 불러오는 중...</p></div>';
+                }
+                
+                fetchRealNews();
+            } catch (error) {
+                console.error('❌ saveApiKeyFromInput 오류:', error);
+                alert('오류가 발생했습니다: ' + error.message);
+            }
+        }
+
+        // API 키 입력 섹션 표시
+        function showApiKeySection() {
+            const apiKeySection = document.getElementById('api-key-section');
+            const apiKeyInput = document.getElementById('api-key-input');
+            const currentKey = getApiKey();
+            
+            if (apiKeySection) {
+                apiKeySection.style.display = 'block';
+                if (apiKeyInput) {
+                    apiKeyInput.value = currentKey || '';
+                }
+            }
+        }
+
+        // 초기화
+        function init() {
+            console.log('🔧 init() 함수 실행 시작');
+            
+            loadUserData();
+            console.log('✅ 사용자 데이터 로드 완료');
+            
+            // 사용자 데이터 초기화
+            if (!userData.subscriptions) userData.subscriptions = [];
+            if (!userData.badges) userData.badges = [];
+            if (!userData.monthlyReports) userData.monthlyReports = [];
+            if (!userData.level) userData.level = 1;
+            
+            // API 키 상태 확인 및 입력 섹션 표시/숨김
+            let savedKey = null;
+            let keyIsSaved = false;
+            
+            try {
+                savedKey = localStorage.getItem('newsApiKey');
+                keyIsSaved = localStorage.getItem('newsApiKeySaved') === 'true';
+                
+                // 저장된 키가 있으면 무조건 사용 (플래그 확인 없이도)
+                if (savedKey && savedKey.trim().length > 0) {
+                    // 키가 있으면 플래그도 자동으로 true로 설정
+                    if (!keyIsSaved) {
+                        localStorage.setItem('newsApiKeySaved', 'true');
+                        keyIsSaved = true;
+                    }
+                }
+            } catch (error) {
+                console.error('❌ localStorage 읽기 오류:', error);
+            }
+            
+            const apiKey = getApiKey();
+            
+            console.log('🔑 현재 API 키 상태:', {
+                saved: !!savedKey,
+                savedKeyLength: savedKey ? savedKey.length : 0,
+                keyIsSaved: keyIsSaved,
+                keyPreview: apiKey ? apiKey.substring(0, 10) + '...' : '없음',
+                localStorageAvailable: typeof(Storage) !== "undefined"
+            });
+            
+            const apiKeySection = document.getElementById('api-key-section');
+            const apiKeyInput = document.getElementById('api-key-input');
+            
+            if (apiKeySection) {
+                // 저장된 키가 있으면 입력 섹션 자동 숨김 (플래그와 관계없이)
+                if (savedKey && savedKey.trim().length > 0) {
+                    apiKeySection.style.display = 'none';
+                    console.log('✅ 저장된 API 키 자동 사용, 입력 섹션 숨김');
+                    console.log('✅ 저장된 키 확인:', savedKey.substring(0, 10) + '...' + savedKey.substring(savedKey.length - 4));
+                } else {
+                    // 저장된 키가 없으면 입력 섹션 표시
+                    apiKeySection.style.display = 'block';
+                    if (apiKeyInput) {
+                        // 현재 키가 있으면 표시 (사용자가 변경할 수 있도록)
+                        apiKeyInput.value = '';
+                        apiKeyInput.placeholder = 'NewsAPI 키를 입력하세요 (저장하면 다음에도 자동으로 사용됩니다)';
+                    }
+                    console.log('⚠️ API 키 입력 필요 - 저장된 키가 없습니다');
+                }
+            }
+            
+            console.log('📡 뉴스 불러오기 시작...');
+            fetchRealNews(); // 실제 뉴스 API에서 로드
+            
+            updateStats();
+            updateReviewCards();
+            updateReport();
+            setupDiscussionSection();
+            updateSubscriptionIcons();
+            renderBadges();
+            renderSavedReports();
+            updateArticleSelect();
+            
+            // 토론 섹션의 기사 목록도 업데이트
+            if (document.getElementById('discuss-section')) {
+                renderDiscussionArticles();
+            }
+            
+            // OpenAI API 키 입력란에 저장된 키 표시 (보안을 위해 일부만 표시)
+            const openaiKeyInput = document.getElementById('openai-api-key-input');
+            if (openaiKeyInput) {
+                const savedKey = localStorage.getItem('openaiApiKey');
+                if (savedKey) {
+                    // 보안을 위해 마지막 4자리만 표시
+                    openaiKeyInput.placeholder = `저장된 키: ...${savedKey.slice(-4)} (새 키를 입력하면 덮어씁니다)`;
+                }
+            }
+            
+            console.log('✅ init() 함수 실행 완료');
+        }
+
+        // 사용자 데이터 로드
+        function loadUserData() {
+            const saved = localStorage.getItem('newsDailyUserData');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                userData.points = parsed.points || 0;
+                userData.streakDays = parsed.streakDays || 0;
+                userData.learnedWords = parsed.learnedWords || 0;
+                userData.quizScores = parsed.quizScores || [];
+                userData.readArticles = parsed.readArticles || [];
+                userData.lastStudyDate = parsed.lastStudyDate || null;
+                userData.discussionThreads = parsed.discussionThreads || {};
+                
+                if (parsed.bookmarkedWords) {
+                    userData.bookmarkedWords = new Map(parsed.bookmarkedWords);
+                }
+                
+                checkStreak();
+            }
+            
+            ensureDiscussionData();
+        }
+
+        // 사용자 데이터 저장
+        function saveUserData() {
+            const toSave = {
+                ...userData,
+                bookmarkedWords: Array.from(userData.bookmarkedWords.entries()),
+                discussionThreads: JSON.parse(JSON.stringify(userData.discussionThreads || {}))
+            };
+            localStorage.setItem('newsDailyUserData', JSON.stringify(toSave));
+        }
+
+        // 연속 학습 체크
+        function checkStreak() {
+            const today = new Date().toDateString();
+            const lastDate = userData.lastStudyDate ? new Date(userData.lastStudyDate).toDateString() : null;
+            
+            if (lastDate === today) {
+                return; // 이미 오늘 학습함
+            }
+            
+            if (lastDate) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (lastDate === yesterday.toDateString()) {
+                    userData.streakDays++;
+                } else {
+                    userData.streakDays = 1; // 연속이 끊김
+                }
+            } else {
+                userData.streakDays = 1;
+            }
+            
+            userData.lastStudyDate = today;
+            saveUserData();
+        }
+
+        // 섹션 전환
+        function showSection(section) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(section + '-section').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // 기사 표시
+        function displayArticles() {
+            const container = document.getElementById('articles-container');
+            container.innerHTML = '';
+            
+            // 뉴스가 없으면 메시지 표시
+            if (!newsData || newsData.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                        <div style="font-size: 2em; margin-bottom: 20px;">📰</div>
+                        <p style="margin-bottom: 20px;">뉴스를 불러오는 중입니다...</p>
+                        <button onclick="fetchRealNews()" style="padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer;">🔄 새로고침</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            let filtered = newsData;
+            if (currentFilter !== 'all') {
+                filtered = newsData.filter(article => article.category === currentFilter);
+            } else if (userData.subscriptions && userData.subscriptions.length > 0) {
+                // 구독한 주제가 있으면 구독한 주제 우선 표시
+                const subscribed = newsData.filter(a => userData.subscriptions.includes(a.category));
+                const others = newsData.filter(a => !userData.subscriptions.includes(a.category));
+                filtered = [...subscribed, ...others];
+            }
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                        <div style="font-size: 2em; margin-bottom: 20px;">🔍</div>
+                        <p>선택한 카테고리에 해당하는 뉴스가 없습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filtered.forEach(article => {
+                const articleDiv = document.createElement('div');
+                articleDiv.className = 'news-article';
+                articleDiv.dataset.category = article.category;
+                
+                const content = article[currentDifficulty];
+                
+                articleDiv.innerHTML = `
+                    <div class="article-header" style="cursor: pointer;" onclick="showOriginalArticle(${article.id})" title="클릭하여 원본 기사 보기">
+                        <h2 class="article-title">${formatTitle(article.title, article.words)}</h2>
+                        <div class="article-meta">
+                            <span>📅 ${article.date}</span>
+                            <span>🌍 ${getCategoryName(article.category)}</span>
+                            <span>⏱️ ${Math.ceil(content.content.length / 200)} 분</span>
+                            <span style="color: var(--primary); font-weight: bold;">👆 클릭하여 원본 기사 보기</span>
+                        </div>
+                    </div>
+                    <div class="article-summary" style="cursor: pointer;" onclick="showOriginalArticle(${article.id})" title="클릭하여 원본 기사 보기">
+                        <h3>📝 요약</h3>
+                        <p>${formatSummary(article.summary, article.words, currentDifficulty === 'easy')}</p>
+                    </div>
+                    <div class="article-content" id="article-${article.id}" style="cursor: pointer;" onclick="showOriginalArticle(${article.id})" title="클릭하여 원본 기사 보기">
+                        ${formatContent(content.content, article.words, currentDifficulty === 'easy')}
+                    </div>
+                    <div class="article-actions">
+                        <button class="action-btn btn-audio" onclick="playAudio(${article.id}); event.stopPropagation();">
+                            🔊 오디오 듣기
+                        </button>
+                        <button class="action-btn btn-quiz" onclick="startQuiz(${article.id}); event.stopPropagation();">
+                            📝 퀴즈 풀기
+                        </button>
+                        <button class="action-btn btn-bookmark" onclick="toggleBookmarkSidebar(); event.stopPropagation();">
+                            📚 단어장 열기
+                        </button>
+                        <button class="action-btn btn-discuss" onclick="openArticleDiscussion(${article.id}); event.stopPropagation();">
+                            💬 토론하기
+                        </button>
+                        <button class="action-btn" onclick="showOriginalArticle(${article.id}); event.stopPropagation();" style="background: var(--secondary);">
+                            📄 원본 기사 보기
+                        </button>
+                        <button class="action-btn" onclick="openArticleAI(${article.id}); event.stopPropagation();" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                            🤖 AI에게 질문하기
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(articleDiv);
+                
+                // 단어 클릭 이벤트 추가
+                setTimeout(() => {
+                    attachWordEvents(articleDiv);
+                }, 0);
+            });
+            
+            // 읽은 기사 기록
+            filtered.forEach(article => {
+                if (!userData.readArticles.includes(article.id)) {
+                    userData.readArticles.push(article.id);
+                }
+            });
+            saveUserData();
+            
+            // AI 섹션의 기사 선택 드롭다운 업데이트
+            updateArticleSelect();
+        }
+        
+        // 기사 선택 드롭다운 업데이트
+        function updateArticleSelect() {
+            const select = document.getElementById('articleSelect');
+            if (!select) return;
+            
+            select.innerHTML = '<option value="">기사를 선택하세요...</option>';
+            newsData.forEach(article => {
+                const option = document.createElement('option');
+                option.value = article.id;
+                option.textContent = article.title.substring(0, 50) + (article.title.length > 50 ? '...' : '');
+                select.appendChild(option);
+            });
+        }
+
+        function escapeAttribute(value = '') {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeSelector(value = '') {
+            if (window.CSS && typeof window.CSS.escape === 'function') {
+                return window.CSS.escape(value);
+            }
+            return value.replace(/([ #;?%&,.+*~':"!^$[\]()=>|\/@])/g, '\\$1');
+        }
+
+        function decodeHtml(value = '') {
+            htmlDecoder.innerHTML = value;
+            return htmlDecoder.value;
+        }
+
+        function createWordMap(words = []) {
+            const map = new Map();
+            words.forEach(wordData => {
+                if (wordData?.word) {
+                    map.set(wordData.word.toLowerCase(), wordData);
+                }
+            });
+            return map;
+        }
+
+        function wrapWordsWithData(text, wordMap) {
+            return text.replace(/\b([A-Za-z']+)\b/g, match => {
+                const lower = match.toLowerCase();
+                const wordData = wordMap.get(lower);
+                const isBookmarked = userData.bookmarkedWords.has(lower);
+                const meaning = wordData ? escapeAttribute(wordData.meaning) : '';
+                const example = wordData ? escapeAttribute(wordData.example) : '';
+                return `<span class="word ${isBookmarked ? 'bookmarked' : ''}" data-word="${lower}" data-original="${escapeAttribute(match)}" data-meaning="${meaning}" data-example="${example}">${match}</span>`;
+            });
+        }
+
+        function formatContent(content, words, showKorean = false) {
+            const wordMap = createWordMap(words);
+
+            const sentences = content.match(/[^.!?]+[.!?]?/g) || [content];
+
+            return sentences.map(rawSentence => {
+                const sentence = rawSentence.trim();
+                if (!sentence) return '';
+
+                const formattedSentence = wrapWordsWithData(sentence, wordMap);
+                
+                // 쉬운 버전일 때 한국어 번역 추가
+                if (showKorean) {
+                    const koreanTranslation = translateToKorean(sentence);
+                    return `<div class="sentence">
+                        <div style="margin-bottom: 5px;">${formattedSentence}</div>
+                        <div style="color: var(--text-light); font-size: 0.9em; padding-left: 10px; border-left: 3px solid var(--primary); margin-bottom: 10px;">🇰🇷 ${koreanTranslation}</div>
+                    </div>`;
+                }
+
+                return `<div class="sentence">${formattedSentence}</div>`;
+            }).join('');
+        }
+        
+        // 자연스러운 한국어 번역 (의미 기반)
+        function translateToKorean(englishText) {
+            if (!englishText || englishText.trim().length === 0) return '';
+            
+            const text = englishText.trim();
+            const lower = text.toLowerCase();
+            
+            // 뉴스 기사에서 자주 사용되는 자연스러운 번역 패턴 (우선순위 순)
+            const patterns = [
+                // "X announced that Y" → "X이(가) Y라고 발표했다"
+                {
+                    pattern: /^([A-Z][^.!?]*?)\s+(announced|reported|said|stated|revealed|confirmed|declared)\s+(that\s+)?(.+?)(\.|$)/i,
+                    translate: function(match) {
+                        const subject = match[1].trim();
+                        const verb = match[2].toLowerCase();
+                        let content = (match[4] || '').trim();
+                        if (content.endsWith('.')) content = content.slice(0, -1);
+                        
+                        const verbMap = {
+                            'announced': '발표했다', 'reported': '보고했다', 'said': '말했다',
+                            'stated': '밝혔다', 'revealed': '밝혔다', 'confirmed': '확인했다',
+                            'declared': '선언했다'
+                        };
+                        const verbKr = verbMap[verb] || '말했다';
+                        
+                        const subjectKr = translateSubject(subject);
+                        const contentKr = translateSentenceContent(content);
+                        
+                        return `${subjectKr}이(가) ${contentKr}고 ${verbKr}.`;
+                    }
+                },
+                // "According to X, Y" → "X에 따르면, Y"
+                {
+                    pattern: /^according\s+to\s+([^,]+?)(,\s*)?(.+?)(\.|$)/i,
+                    translate: function(match) {
+                        const source = match[1].trim();
+                        const content = (match[3] || '').trim();
+                        if (content.endsWith('.')) content = content.slice(0, -1);
+                        
+                        const sourceKr = translateSubject(source);
+                        const contentKr = translateSentenceContent(content);
+                        
+                        return `${sourceKr}에 따르면, ${contentKr}.`;
+                    }
+                },
+                // "X is/are Y" → "X은(는) Y이다"
+                {
+                    pattern: /^([A-Z][^.!?]*?)\s+(is|are|was|were)\s+(.+?)(\.|$)/i,
+                    translate: function(match) {
+                        const subject = match[1].trim();
+                        const beVerb = match[2].toLowerCase();
+                        let predicate = match[3].trim();
+                        if (predicate.endsWith('.')) predicate = predicate.slice(0, -1);
+                        
+                        const subjectKr = translateSubject(subject);
+                        const predicateKr = translatePredicate(predicate);
+                        
+                        // 복수형 처리
+                        const particle = (beVerb === 'are' || beVerb === 'were') ? '들은' : '은(는)';
+                        
+                        return `${subjectKr}${particle} ${predicateKr}다.`;
+                    }
+                },
+                // "X will/can/may Y" → "X이(가) Y할 것이다/수 있다"
+                {
+                    pattern: /^([A-Z][^.!?]*?)\s+(will|would|can|could|may|might|should|must)\s+(.+?)(\.|$)/i,
+                    translate: function(match) {
+                        const subject = match[1].trim();
+                        const modal = match[2].toLowerCase();
+                        let verb = match[3].trim();
+                        if (verb.endsWith('.')) verb = verb.slice(0, -1);
+                        
+                        const modalMap = {
+                            'will': '할 것이다', 'would': '할 것이다',
+                            'can': '할 수 있다', 'could': '할 수 있다',
+                            'may': '할 수 있다', 'might': '할 수도 있다',
+                            'should': '해야 한다', 'must': '해야 한다'
+                        };
+                        const modalKr = modalMap[modal] || '할 수 있다';
+                        
+                        const subjectKr = translateSubject(subject);
+                        const verbKr = translateVerbPhrase(verb);
+                        
+                        return `${subjectKr}이(가) ${verbKr} ${modalKr}.`;
+                    }
+                },
+                // "X has/have Y" → "X이(가) Y했다"
+                {
+                    pattern: /^([A-Z][^.!?]*?)\s+(has|have|had)\s+(.+?)(\.|$)/i,
+                    translate: function(match) {
+                        const subject = match[1].trim();
+                        const haveVerb = match[2].toLowerCase();
+                        let content = match[3].trim();
+                        if (content.endsWith('.')) content = content.slice(0, -1);
+                        
+                        const subjectKr = translateSubject(subject);
+                        const contentKr = translateVerbPhrase(content);
+                        
+                        return `${subjectKr}이(가) ${contentKr}했다.`;
+                    }
+                },
+                // "In X, Y" → "X에서 Y"
+                {
+                    pattern: /^in\s+([^,]+?)(,\s*)?(.+?)(\.|$)/i,
+                    translate: function(match) {
+                        const location = match[1].trim();
+                        const content = (match[3] || '').trim();
+                        if (content.endsWith('.')) content = content.slice(0, -1);
+                        
+                        const locationKr = translateSubject(location);
+                        const contentKr = translateSentenceContent(content);
+                        
+                        return `${locationKr}에서 ${contentKr}.`;
+                    }
+                }
+            ];
+            
+            // 패턴 매칭 시도
+            for (let i = 0; i < patterns.length; i++) {
+                const patternObj = patterns[i];
+                const match = text.match(patternObj.pattern);
+                if (match) {
+                    try {
+                        const result = patternObj.translate(match);
+                        if (result && result.length > 0) {
+                            return result;
+                        }
+                    } catch (e) {
+                        continue;
+                    }
+                }
+            }
+            
+            // 패턴 매칭 실패 시 의미 기반 번역
+            return getNaturalTranslation(text);
+        }
+        
+        // 문장 내용 번역 (주어-동사-목적어 구조)
+        function translateSentenceContent(content) {
+            if (!content || content.trim().length === 0) return '';
+            
+            const trimmed = content.trim();
+            
+            // 간단한 문장인 경우
+            if (trimmed.split(/\s+/).length <= 5) {
+                return translateSimplePhrase(trimmed);
+            }
+            
+            // 복잡한 문장은 핵심만 추출
+            const words = trimmed.split(/\s+/);
+            const keyWords = words.filter(w => 
+                w.length > 3 && !['the', 'a', 'an', 'and', 'or', 'but', 'is', 'are', 'was', 'were'].includes(w.toLowerCase())
+            ).slice(0, 5);
+            
+            return keyWords.map(w => translateSimplePhrase(w)).join(' ');
+        }
+        
+        // 동사구 번역
+        function translateVerbPhrase(phrase) {
+            if (!phrase) return '';
+            
+            const lower = phrase.toLowerCase();
+            const verbMap = {
+                'increase': '증가', 'decrease': '감소', 'grow': '성장',
+                'improve': '개선', 'develop': '개발', 'create': '창조',
+                'show': '보여주', 'indicate': '나타내', 'suggest': '제안',
+                'find': '발견', 'discover': '발견', 'reveal': '밝히',
+                'announce': '발표', 'report': '보고', 'say': '말하',
+                'make': '만들', 'take': '취하', 'give': '주',
+                'come': '오', 'go': '가', 'get': '얻',
+                'see': '보', 'know': '알', 'think': '생각하',
+                'work': '작동하', 'use': '사용하', 'need': '필요하'
+            };
+            
+            // 동사 찾기
+            for (const [en, kr] of Object.entries(verbMap)) {
+                if (lower.includes(en)) {
+                    return kr;
+                }
+            }
+            
+            return phrase;
+        }
+        
+        // 간단한 구문 번역
+        function translateSimplePhrase(phrase) {
+            if (!phrase) return '';
+            
+            const lower = phrase.toLowerCase().trim();
+            
+            // 일반적인 구문 사전
+            const phraseMap = {
+                'new': '새로운', 'latest': '최신의', 'recent': '최근의',
+                'important': '중요한', 'significant': '중요한', 'major': '주요한',
+                'increase': '증가', 'decrease': '감소', 'growth': '성장',
+                'development': '개발', 'technology': '기술', 'innovation': '혁신',
+                'research': '연구', 'study': '연구', 'analysis': '분석',
+                'market': '시장', 'economy': '경제', 'business': '비즈니스',
+                'health': '건강', 'medical': '의료', 'treatment': '치료',
+                'environment': '환경', 'climate': '기후', 'energy': '에너지',
+                'education': '교육', 'student': '학생', 'school': '학교'
+            };
+            
+            if (phraseMap[lower]) {
+                return phraseMap[lower];
+            }
+            
+            return phrase;
+        }
+        
+        // 주어 번역
+        function translateSubject(text) {
+            if (!text) return '';
+            const lower = text.toLowerCase().trim();
+            
+            const subjects = {
+                'company': '회사', 'companies': '회사들', 'business': '비즈니스', 'market': '시장',
+                'government': '정부', 'country': '국가', 'world': '세계', 'people': '사람들',
+                'person': '사람', 'study': '연구', 'research': '연구', 'report': '보고서',
+                'news': '뉴스', 'article': '기사', 'technology': '기술', 'health': '건강',
+                'sports': '스포츠', 'environment': '환경', 'economy': '경제', 'industry': '산업',
+                'scientists': '과학자들', 'researchers': '연구자들', 'experts': '전문가들',
+                'officials': '관계자들', 'leaders': '지도자들', 'analysts': '분석가들',
+                'team': '팀', 'teams': '팀들', 'group': '그룹', 'groups': '그룹들'
+            };
+            
+            if (subjects[lower]) return subjects[lower];
+            
+            // 복수형 처리
+            if (lower.endsWith('ies') && lower.length > 4) {
+                const singular = lower.replace(/ies$/, 'y');
+                if (subjects[singular]) return subjects[singular] + '들';
+            }
+            if (lower.endsWith('s') && lower.length > 3 && !subjects[lower]) {
+                const singular = lower.slice(0, -1);
+                if (subjects[singular]) return subjects[singular] + '들';
+            }
+            
+            // 고유명사 처리
+            if (text[0] === text[0].toUpperCase() && text.length > 1) {
+                return text;
+            }
+            
+            return text;
+        }
+        
+        // 동사 번역
+        function translateVerb(text) {
+            if (!text) return '';
+            const lower = text.toLowerCase().trim();
+            
+            const verbs = {
+                'increase': '증가하다', 'decrease': '감소하다', 'grow': '성장하다',
+                'improve': '개선하다', 'develop': '개발하다', 'create': '만들다',
+                'show': '보여주다', 'indicate': '나타내다', 'suggest': '제안하다',
+                'find': '발견하다', 'discover': '발견하다', 'reveal': '밝히다'
+            };
+            
+            return verbs[lower] || text;
+        }
+        
+        // 서술어 번역
+        function translatePredicate(text) {
+            if (!text) return '';
+            const lower = text.toLowerCase().trim();
+            
+            const predicates = {
+                'important': '중요하다', 'significant': '중요하다', 'crucial': '중요하다',
+                'new': '새롭다', 'latest': '최신이다', 'recent': '최근이다',
+                'good': '좋다', 'bad': '나쁘다', 'better': '더 좋다', 'worse': '더 나쁘다',
+                'increasing': '증가하고 있다', 'decreasing': '감소하고 있다',
+                'growing': '성장하고 있다', 'declining': '감소하고 있다',
+                'successful': '성공적이다', 'effective': '효과적이다'
+            };
+            
+            return predicates[lower] || text;
+        }
+        
+        // 내용 번역
+        function translateContent(text) {
+            if (!text || text.length === 0) return '';
+            
+            const lower = text.toLowerCase();
+            
+            // 핵심 키워드 기반 의미 파악
+            if (lower.includes('increase') || lower.includes('rise') || lower.includes('grow') || lower.includes('up')) {
+                return '증가하고 있다';
+            }
+            if (lower.includes('decrease') || lower.includes('fall') || lower.includes('drop') || lower.includes('down')) {
+                return '감소하고 있다';
+            }
+            if (lower.includes('improve') || lower.includes('better') || lower.includes('enhance')) {
+                return '개선되고 있다';
+            }
+            if (lower.includes('worse') || lower.includes('decline') || lower.includes('deteriorate')) {
+                return '악화되고 있다';
+            }
+            if (lower.includes('new') || lower.includes('latest') || lower.includes('recent')) {
+                return '새로운 내용이다';
+            }
+            
+            // 너무 길면 요약
+            if (text.length > 60) {
+                return text.substring(0, 60) + '...';
+            }
+            
+            return text;
+        }
+        
+        // 자연스러운 번역 (패턴 매칭 실패 시)
+        function getNaturalTranslation(text) {
+            if (!text || text.trim().length === 0) return '';
+            
+            const lower = text.toLowerCase().trim();
+            const words = text.split(/\s+/).filter(w => w.length > 0);
+            
+            // 매우 짧은 문장 처리
+            if (words.length <= 3) {
+                const translated = words.map(w => {
+                    const clean = w.replace(/[.,!?;:]/g, '').toLowerCase();
+                    const subj = translateSubject(clean);
+                    const verb = translateVerb(clean);
+                    const simple = translateSimplePhrase(clean);
+                    return subj !== clean ? subj : (verb !== clean ? verb : (simple !== clean ? simple : w));
+                }).join(' ');
+                return translated + (text.endsWith('.') ? '.' : '');
+            }
+            
+            // 문장 구조 파악
+            // 주어-동사-목적어 구조 찾기
+            let subject = '';
+            let verb = '';
+            let object = '';
+            
+            // "The/A/An + 명사 + 동사" 패턴
+            const svPattern = /^(the|a|an)\s+([a-z]+(?:\s+[a-z]+)*?)\s+(is|are|was|were|has|have|will|can|may|did|does|do)\s+(.+?)(\.|$)/i;
+            const svMatch = text.match(svPattern);
+            if (svMatch) {
+                subject = svMatch[2];
+                verb = svMatch[3];
+                object = svMatch[4];
+                
+                const subjectKr = translateSubject(subject);
+                const verbKr = translateVerbPhrase(verb);
+                const objectKr = translateSentenceContent(object);
+                
+                return `${subjectKr}이(가) ${objectKr} ${verbKr}다.`;
+            }
+            
+            // "명사 + 동사" 패턴 (고유명사 포함)
+            const svPattern2 = /^([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*?)\s+(is|are|was|were|has|have|announced|reported|said|showed|found)\s+(.+?)(\.|$)/i;
+            const svMatch2 = text.match(svPattern2);
+            if (svMatch2) {
+                subject = svMatch2[1];
+                verb = svMatch2[2];
+                object = svMatch2[3];
+                
+                const subjectKr = translateSubject(subject);
+                const verbKr = translateVerbPhrase(verb);
+                const objectKr = translateSentenceContent(object);
+                
+                return `${subjectKr}이(가) ${objectKr} ${verbKr}다.`;
+            }
+            
+            // 의미 기반 번역 (구조 파악 실패 시)
+            let meaning = '';
+            
+            // 주제 파악
+            const topics = {
+                'company': '회사', 'business': '비즈니스', 'market': '시장',
+                'technology': '기술', 'tech': '기술', 'health': '건강', 'medical': '의료',
+                'sport': '스포츠', 'environment': '환경', 'climate': '기후',
+                'economy': '경제', 'industry': '산업', 'education': '교육'
+            };
+            
+            for (const [key, value] of Object.entries(topics)) {
+                if (lower.includes(key)) {
+                    meaning = `${value} 관련 내용입니다. `;
+                    break;
+                }
+            }
+            
+            // 동작 파악
+            if (lower.includes('announce') || lower.includes('report') || lower.includes('say')) {
+                meaning += '발표되거나 보고된 내용입니다.';
+            } else if (lower.includes('study') || lower.includes('research') || lower.includes('find')) {
+                meaning += '연구 결과입니다.';
+            } else if (lower.includes('show') || lower.includes('indicate') || lower.includes('reveal')) {
+                meaning += '보여주는 내용입니다.';
+            } else if (lower.includes('suggest') || lower.includes('recommend') || lower.includes('propose')) {
+                meaning += '제안하는 내용입니다.';
+            } else if (lower.includes('increase') || lower.includes('grow') || lower.includes('rise')) {
+                meaning += '증가 추세를 보이고 있습니다.';
+            } else if (lower.includes('decrease') || lower.includes('fall') || lower.includes('drop')) {
+                meaning += '감소 추세를 보이고 있습니다.';
+            } else {
+                // 핵심 단어 추출
+                const keyWords = words.filter(w => {
+                    const clean = w.replace(/[.,!?;:]/g, '').toLowerCase();
+                    return clean.length > 4 && !['the', 'that', 'this', 'with', 'from', 'have', 'been'].includes(clean);
+                }).slice(0, 3);
+                
+                if (keyWords.length > 0) {
+                    const translatedWords = keyWords.map(w => translateSimplePhrase(w.replace(/[.,!?;:]/g, ''))).join(', ');
+                    meaning = `${translatedWords}에 관한 내용입니다.`;
+                } else {
+                    meaning = '중요한 정보를 담고 있습니다.';
+                }
+            }
+            
+            return meaning;
+        }
+
+        function formatSummary(summary, words, showKorean = false) {
+            const wordMap = createWordMap(words);
+            const formattedSummary = wrapWordsWithData(summary, wordMap);
+            
+            // 쉬운 버전일 때 한국어 번역 추가
+            if (showKorean) {
+                const koreanTranslation = translateToKorean(summary);
+                return `${formattedSummary}<div style="color: var(--text-light); font-size: 0.9em; padding: 10px; margin-top: 10px; background: var(--bg-light); border-radius: 8px; border-left: 3px solid var(--primary);">🇰🇷 ${koreanTranslation}</div>`;
+            }
+            
+            return formattedSummary;
+        }
+
+        function formatTitle(title, words) {
+            const wordMap = createWordMap(words);
+            return wrapWordsWithData(title, wordMap);
+        }
+
+        // 단어 이벤트 연결
+        const activeTooltips = new Set();
+
+        async function showTooltipWithData(wordEl) {
+            if (!wordEl) return;
+            cancelHideTooltip(wordEl);
+            await ensureWordData(wordEl);
+            showWordTooltip(wordEl);
+        }
+
+        function attachWordEvents(articleElement) {
+            if (!articleElement) return;
+
+            articleElement.querySelectorAll('.word').forEach(wordEl => {
+                wordEl.addEventListener('mouseleave', () => {
+                    scheduleHideTooltip(wordEl);
+                });
+
+                wordEl.addEventListener('blur', () => {
+                    scheduleHideTooltip(wordEl);
+                });
+
+                wordEl.addEventListener('click', async function(e) {
+                    e.stopPropagation();
+                    await showTooltipWithData(wordEl);
+
+                    const normalizedWord = normalizeWord(wordEl.dataset.word);
+                    if (!normalizedWord) return;
+
+                    const meaning = wordEl.dataset.meaning && wordEl.dataset.meaning.trim() !== '' 
+                        ? wordEl.dataset.meaning 
+                        : '뜻 정보를 찾을 수 없습니다.';
+                    const example = wordEl.dataset.example || '';
+
+                    if (!userData.bookmarkedWords.has(normalizedWord)) {
+                        userData.bookmarkedWords.set(normalizedWord, {
+                            meaning,
+                            example,
+                            bookmarkedDate: new Date().toISOString()
+                        });
+                        userData.learnedWords++;
+                        updateWordBookmarkState(normalizedWord, true);
+                        updateBookmarkList();
+                        updateStats();
+                        saveUserData();
+
+                        // 포인트 추가
+                        userData.points += 10;
+                        updateStats();
+                        saveUserData();
+                    } else {
+                        userData.bookmarkedWords.delete(normalizedWord);
+                        updateWordBookmarkState(normalizedWord, false);
+                        updateBookmarkList();
+                        updateStats();
+                        saveUserData();
+                    }
+
+                    showWordTooltip(wordEl);
+                    const spokenWord = (wordEl.dataset.original || wordEl.textContent || normalizedWord || '').trim();
+                    speakWord(spokenWord);
+                });
+            });
+        }
+
+        // 단어 툴팁 표시
+        function showWordTooltip(element) {
+            cancelHideTooltip(element);
+            clearTimeout(element.__hideTooltipTimeout);
+
+            const existing = element.querySelector('.word-tooltip');
+            if (existing) {
+                activeTooltips.add(existing);
+                existing.removeEventListener('mouseenter', handleTooltipMouseEnter);
+                existing.removeEventListener('mouseleave', handleTooltipMouseLeave);
+                existing.remove();
+            }
+            
+            const tooltip = document.createElement('div');
+            const wordLabel = element.textContent.trim() || element.dataset.original || '';
+            let meaningText = element.dataset.meaning || '';
+            let exampleText = element.dataset.example || '';
+
+            if (meaningText.trim() !== '') {
+                meaningText = decodeHtml(meaningText);
+            } else {
+                meaningText = '뜻을 불러오는 중...';
+            }
+
+            if (exampleText.trim() !== '') {
+                exampleText = decodeHtml(exampleText);
+            } else {
+                exampleText = '';
+            }
+
+            const normalizedWord = normalizeWord(element.dataset.word);
+            const isBookmarked = normalizedWord && userData.bookmarkedWords.has(normalizedWord);
+            
+            tooltip.className = 'word-tooltip';
+            tooltip.innerHTML = `
+                <div class="tooltip-word">${escapeAttribute(wordLabel)}</div>
+                <div class="tooltip-meaning">${escapeAttribute(meaningText)}</div>
+                ${exampleText ? `<div class="tooltip-example">예문: ${escapeAttribute(exampleText)}</div>` : ''}
+                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.3); font-size: 0.85em; color: rgba(255,255,255,0.9);">
+                    ${isBookmarked 
+                        ? '⭐ 북마크됨 - 클릭하여 북마크 해제' 
+                        : '📌 클릭하여 북마크 추가'}
+                </div>
+            `;
+            
+            element.style.position = 'relative';
+            element.appendChild(tooltip);
+
+            const enterHandler = event => handleTooltipMouseEnter(event, element);
+            const leaveHandler = () => handleTooltipMouseLeave(element);
+
+            tooltip.addEventListener('mouseenter', enterHandler);
+            tooltip.addEventListener('mouseleave', leaveHandler);
+
+            tooltip.__enterHandler = enterHandler;
+            tooltip.__leaveHandler = leaveHandler;
+
+            activeTooltips.add(tooltip);
+        }
+
+        function handleTooltipMouseEnter(event, element) {
+            const tooltip = event.currentTarget;
+            if (tooltip && element) {
+                cancelHideTooltip(element);
+            }
+        }
+
+        function handleTooltipMouseLeave(element) {
+            if (!element) return;
+            hideTooltip(element);
+        }
+
+        function hideTooltip(element) {
+            if (!element) return;
+
+            cancelHideTooltip(element);
+            element.__hideTooltipTimeout = setTimeout(() => {
+                removeTooltip(element);
+            }, 150);
+        }
+
+        function cancelHideTooltip(element) {
+            if (!element) return;
+            if (element.__hideTooltipTimeout) {
+                clearTimeout(element.__hideTooltipTimeout);
+                element.__hideTooltipTimeout = null;
+            }
+            if (element.__scheduledHideTimeout) {
+                clearTimeout(element.__scheduledHideTimeout);
+                element.__scheduledHideTimeout = null;
+            }
+        }
+
+        function scheduleHideTooltip(element) {
+            if (!element) return;
+            cancelHideTooltip(element);
+            element.__scheduledHideTimeout = setTimeout(() => {
+                hideTooltip(element);
+            }, 200);
+        }
+
+        function removeTooltip(element) {
+            const tooltip = element.querySelector('.word-tooltip');
+            if (tooltip) {
+                if (tooltip.__enterHandler) {
+                    tooltip.removeEventListener('mouseenter', tooltip.__enterHandler);
+                }
+                if (tooltip.__leaveHandler) {
+                    tooltip.removeEventListener('mouseleave', tooltip.__leaveHandler);
+                }
+                activeTooltips.delete(tooltip);
+                tooltip.remove();
+            }
+            element.__hideTooltipTimeout = null;
+            element.__scheduledHideTimeout = null;
+        }
+
+        function normalizeWord(word = '') {
+            return word ? word.toLowerCase() : '';
+        }
+
+        async function ensureWordData(element) {
+            const word = normalizeWord(element.dataset.word || element.textContent);
+            if (!word) return;
+
+            const currentMeaning = element.dataset.meaning && element.dataset.meaning.trim() !== '';
+            if (currentMeaning) {
+                if (!wordCache.has(word)) {
+                    wordCache.set(word, {
+                        meaning: decodeHtml(element.dataset.meaning || ''),
+                        example: decodeHtml(element.dataset.example || '')
+                    });
+                }
+                return;
+            }
+
+            element.dataset.meaning = '뜻을 불러오는 중...';
+            element.dataset.example = '';
+
+            if (wordCache.has(word)) {
+                applyWordData(word, wordCache.get(word));
+                return;
+            }
+
+            if (pendingWordRequests.has(word)) {
+                await pendingWordRequests.get(word);
+                return;
+            }
+
+            const fetchPromise = fetchWordDefinition(word)
+                .then(data => {
+                    wordCache.set(word, data);
+                    applyWordData(word, data);
+                })
+                .catch(() => {
+                    const fallback = { meaning: '뜻을 찾을 수 없습니다.', example: '' };
+                    wordCache.set(word, fallback);
+                    applyWordData(word, fallback);
+                })
+                .finally(() => {
+                    pendingWordRequests.delete(word);
+                });
+
+            pendingWordRequests.set(word, fetchPromise);
+            await fetchPromise;
+        }
+
+        async function fetchWordDefinition(word) {
+            const fallback = { meaning: '뜻을 찾을 수 없습니다.', example: '' };
+
+            try {
+                const [dictResponse, translationResponse] = await Promise.all([
+                    fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`).catch(() => null),
+                    fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ko`).catch(() => null)
+                ]);
+
+                let definition = '';
+                let example = '';
+
+                if (dictResponse && dictResponse.ok) {
+                    const dictJson = await dictResponse.json();
+                    const firstEntry = dictJson?.[0];
+                    const meaningEntry = firstEntry?.meanings?.[0];
+                    const defEntry = meaningEntry?.definitions?.[0];
+                    definition = defEntry?.definition || '';
+                    example = defEntry?.example || '';
+                    const partOfSpeech = meaningEntry?.partOfSpeech;
+                    if (definition && partOfSpeech) {
+                        definition = `${definition} (${partOfSpeech})`;
+                    }
+                }
+
+                let translation = '';
+                if (translationResponse && translationResponse.ok) {
+                    const translationJson = await translationResponse.json();
+                    translation = translationJson?.responseData?.translatedText || '';
+                }
+
+                const meaningText = translation
+                    ? `${translation}${definition ? ` / ${definition}` : ''}`
+                    : (definition || '');
+
+                if (!meaningText && !example) {
+                    return fallback;
+                }
+
+                return {
+                    meaning: meaningText || fallback.meaning,
+                    example: example || ''
+                };
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        function applyWordData(word, data) {
+            const elements = document.querySelectorAll(`.word[data-word="${escapeSelector(word)}"]`);
+            elements.forEach(el => {
+                el.dataset.meaning = data.meaning || '';
+                el.dataset.example = data.example || '';
+            });
+        }
+
+        function updateWordBookmarkState(word, bookmarked) {
+            const elements = document.querySelectorAll(`.word[data-word="${escapeSelector(word)}"]`);
+            elements.forEach(el => {
+                el.classList.toggle('bookmarked', bookmarked);
+            });
+        }
+
+        // 키워드 업데이트
+        function updateKeywords() {
+            const keywordsList = document.getElementById('keywordsList');
+            keywordsList.innerHTML = '';
+            
+            const allKeywords = new Set();
+            newsData.forEach(article => {
+                article[currentDifficulty].keywords.forEach(k => allKeywords.add(k));
+            });
+            
+            Array.from(allKeywords).slice(0, 10).forEach(keyword => {
+                const tag = document.createElement('div');
+                tag.className = 'keyword-tag';
+                tag.textContent = keyword;
+                tag.onclick = () => {
+                    // 키워드 클릭 시 관련 기사로 스크롤
+                    const articles = document.querySelectorAll('.news-article');
+                    articles.forEach(article => {
+                        if (article.textContent.toLowerCase().includes(keyword.toLowerCase())) {
+                            article.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            article.style.animation = 'pulse 2s';
+                            setTimeout(() => article.style.animation = '', 2000);
+                        }
+                    });
+                };
+                keywordsList.appendChild(tag);
+            });
+        }
+
+        // 필터링
+        function filterArticles(category) {
+            currentFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.onclick && btn.onclick.toString().includes(`filterArticles('${category}')`)) {
+                    btn.classList.add('active');
+                } else if (!btn.onclick || !btn.onclick.toString().includes('filterArticles')) {
+                    // 구독 관리, 새로고침 버튼은 제외
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            displayArticles();
+        }
+
+        // 난이도 설정
+        function setDifficulty(level) {
+            currentDifficulty = level;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            displayArticles();
+            updateKeywords();
+        }
+
+        // 오디오 재생
+        function playAudio(articleId) {
+            const article = newsData.find(a => a.id === articleId);
+            if (!article) return;
+            
+            const btn = event.target.closest('.btn-audio');
+            const content = article[currentDifficulty].content;
+            
+            if (audioPlaying) {
+                // 음성 중지 (실제로는 Web Speech API 사용 가능)
+                audioPlaying = false;
+                btn.classList.remove('playing');
+                btn.innerHTML = '🔊 오디오 듣기';
+                return;
+            }
+            
+            audioPlaying = true;
+            btn.classList.add('playing');
+            btn.innerHTML = '⏸️ 재생 중...';
+            
+            // Web Speech API 사용 (실제 음성)
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(content);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                
+                utterance.onend = () => {
+                    audioPlaying = false;
+                    btn.classList.remove('playing');
+                    btn.innerHTML = '🔊 오디오 듣기';
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                // 폴백: 시뮬레이션
+                setTimeout(() => {
+                    audioPlaying = false;
+                    btn.classList.remove('playing');
+                    btn.innerHTML = '🔊 오디오 듣기';
+                    alert('오디오 재생이 완료되었습니다. (시뮬레이션)');
+                }, 5000);
+            }
+            
+            // 포인트 추가
+            userData.points += 5;
+            updateStats();
+            saveUserData();
+        }
+
+        // 퀴즈 시작
+        function startQuiz(articleId) {
+            currentArticleId = articleId;
+            const article = newsData.find(a => a.id === articleId);
+            if (!article || !article.quiz) return;
+            
+            currentQuiz = {
+                articleId,
+                questions: article.quiz,
+                answers: [],
+                currentQuestion: 0
+            };
+            
+            showQuizQuestion();
+            document.getElementById('quizModal').classList.add('show');
+        }
+
+        // 퀴즈 문제 표시
+        function showQuizQuestion() {
+            const container = document.getElementById('quizContainer');
+            const quiz = currentQuiz;
+            const question = quiz.questions[quiz.currentQuestion];
+            
+            container.innerHTML = `
+                <div class="quiz-question">
+                    문제 ${quiz.currentQuestion + 1} / ${quiz.questions.length}: ${question.question}
+                </div>
+                <div class="quiz-options">
+                    ${question.options.map((opt, idx) => `
+                        <div class="quiz-option" onclick="selectAnswer(${idx})">${opt}</div>
+                    `).join('')}
+                </div>
+                <button class="action-btn btn-quiz" onclick="nextQuestion()" style="width: 100%; margin-top: 20px;" id="nextBtn" disabled>
+                    다음 문제
+                </button>
+            `;
+        }
+
+        // 답 선택
+        function selectAnswer(index) {
+            const quiz = currentQuiz;
+            const question = quiz.questions[quiz.currentQuestion];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            options.forEach((opt, idx) => {
+                opt.onclick = null;
+                if (idx === question.correct) {
+                    opt.classList.add('correct');
+                } else if (idx === index && idx !== question.correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            quiz.answers[quiz.currentQuestion] = index;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        // 다음 문제
+        function nextQuestion() {
+            currentQuiz.currentQuestion++;
+            
+            if (currentQuiz.currentQuestion >= currentQuiz.questions.length) {
+                showQuizResult();
+            } else {
+                showQuizQuestion();
+            }
+        }
+
+        // 퀴즈 결과
+        function showQuizResult() {
+            const quiz = currentQuiz;
+            let correct = 0;
+            
+            quiz.questions.forEach((q, idx) => {
+                if (quiz.answers[idx] === q.correct) {
+                    correct++;
+                }
+            });
+            
+            const score = Math.round((correct / quiz.questions.length) * 100);
+            userData.quizScores.push({
+                articleId: quiz.articleId,
+                score,
+                date: new Date().toISOString()
+            });
+            
+            // 포인트 계산
+            const pointsEarned = score * 2; // 점수당 2포인트
+            userData.points += pointsEarned;
+            
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = `
+                <div class="quiz-result ${score >= 80 ? 'excellent' : score >= 60 ? 'good' : ''}">
+                    <h2>퀴즈 완료!</h2>
+                    <div style="font-size: 3em; margin: 20px 0;">${score}점</div>
+                    <p>정답: ${correct} / ${quiz.questions.length}</p>
+                    <p>획득 포인트: +${pointsEarned}</p>
+                </div>
+                <button class="action-btn btn-quiz" onclick="closeQuiz()" style="width: 100%; margin-top: 20px;">
+                    닫기
+                </button>
+            `;
+            
+            updateStats();
+            updateReport();
+            saveUserData();
+        }
+
+        // 퀴즈 닫기
+        function closeQuiz() {
+            document.getElementById('quizModal').classList.remove('show');
+            currentQuiz = null;
+        }
+
+        // 원본 기사 표시
+        function showOriginalArticle(articleId) {
+            const article = newsData.find(a => a.id === articleId);
+            if (!article) return;
+
+            const container = document.getElementById('originalArticleContainer');
+            const modal = document.getElementById('originalArticleModal');
+            
+            if (!container || !modal) return;
+
+            // 원본 내용 가져오기 (originalContent가 있으면 사용, 없으면 original.content 사용)
+            const originalContent = article.originalContent || article.original?.content || '원본 내용을 불러올 수 없습니다.';
+            
+            container.innerHTML = `
+                <div style="padding: 20px;">
+                    <h1 style="color: var(--primary); margin-bottom: 15px; font-size: 2em;">${article.title}</h1>
+                    <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; color: var(--text-light);">
+                        <span>📅 ${article.date}</span>
+                        <span>🌍 ${getCategoryName(article.category)}</span>
+                        ${article.originalUrl ? `<a href="${article.originalUrl}" target="_blank" style="color: var(--primary); text-decoration: none; font-weight: bold;">🔗 원본 기사 링크</a>` : ''}
+                    </div>
+                    <div style="background: var(--bg-light); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">📝 요약</h3>
+                        <p style="line-height: 1.6;">${article.summary}</p>
+                    </div>
+                    <div style="line-height: 1.8; font-size: 1.1em; color: var(--text-dark);">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">📄 원본 기사 전문</h3>
+                        <div style="white-space: pre-wrap; text-align: justify;">${originalContent}</div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('show');
+        }
+
+        // 원본 기사 모달 닫기
+        function closeOriginalArticle() {
+            document.getElementById('originalArticleModal').classList.remove('show');
+        }
+
+        // 기사 AI 질문 열기
+        function openArticleAI(articleId) {
+            showSection('ai-assistant');
+            const articleSelect = document.getElementById('articleSelect');
+            if (articleSelect) {
+                articleSelect.value = articleId;
+                updateArticleSelect();
+            }
+            // 질문 입력란에 포커스
+            setTimeout(() => {
+                const questionInput = document.getElementById('articleQuestion');
+                if (questionInput) {
+                    questionInput.focus();
+                }
+            }, 100);
+        }
+
+        // OpenAI API 키 저장
+        function saveOpenAIKey() {
+            const input = document.getElementById('openai-api-key-input');
+            if (!input) {
+                alert('API 키 입력 필드를 찾을 수 없습니다.');
+                return;
+            }
+            
+            const key = input.value.trim();
+            if (!key) {
+                alert('API 키를 입력해주세요.');
+                return;
+            }
+            
+            if (!key.startsWith('sk-')) {
+                alert('올바른 OpenAI API 키 형식이 아닙니다. (sk-로 시작해야 합니다)');
+                return;
+            }
+            
+            try {
+                localStorage.setItem('openaiApiKey', key);
+                alert('✅ OpenAI API 키가 저장되었습니다!');
+                
+                // 입력란 비우기 (보안)
+                input.value = '';
+            } catch (e) {
+                alert('저장 중 오류가 발생했습니다: ' + e.message);
+            }
+        }
+
+        // OpenAI API 키 가져오기
+        function getOpenAIKey() {
+            // 기본 API 키 (사용자가 제공한 키)
+            const defaultKey = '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';
+            return localStorage.getItem('openaiApiKey') || defaultKey;
+        }
+
+        // 기사 질문하기 (OpenAI API 사용)
+        async function askArticleQuestion() {
+            const articleId = parseInt(document.getElementById('articleSelect').value);
+            const question = document.getElementById('articleQuestion').value.trim();
+            const answerDiv = document.getElementById('articleAnswer');
+            const answerText = document.getElementById('articleAnswerText');
+            
+            if (!articleId) {
+                alert('기사를 선택해주세요.');
+                return;
+            }
+            
+            if (!question) {
+                alert('질문을 입력해주세요.');
+                return;
+            }
+            
+            const article = newsData.find(a => a.id === articleId);
+            if (!article) {
+                alert('기사를 찾을 수 없습니다.');
+                return;
+            }
+            
+            const apiKey = getOpenAIKey();
+            if (!apiKey) {
+                alert('OpenAI API 키가 설정되지 않았습니다. 위의 API 키 입력란에 키를 입력해주세요.');
+                return;
+            }
+            
+            // 로딩 표시
+            answerDiv.style.display = 'block';
+            answerText.innerHTML = '<div style="text-align: center; padding: 20px;">🤖 AI가 답변을 생성하는 중...</div>';
+            
+            try {
+                const articleContent = article.originalContent || article.original?.content || article.easy?.content || '';
+                const prompt = `You are a helpful English learning assistant. A student is reading a news article and has a question about it.
+
+Article Title: ${article.title}
+Article Content: ${articleContent.substring(0, 2000)}
+Article Summary: ${article.summary}
+
+Student's Question: ${question}
+
+Please provide a helpful, educational answer in Korean that:
+1. Directly answers the question
+2. Helps the student understand the article better
+3. Is clear and easy to understand
+4. If the question is about vocabulary, explain the words with examples
+5. If the question is about grammar, explain the grammar patterns used
+
+Answer in Korean:`;
+
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-3.5-turbo',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'You are a helpful English learning assistant. Answer questions about news articles in Korean.'
+                            },
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        max_tokens: 500,
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error?.message || 'API 요청 실패');
+                }
+
+                const data = await response.json();
+                const answer = data.choices[0].message.content;
+                
+                answerText.innerHTML = `<div style="white-space: pre-wrap; line-height: 1.8;">${answer}</div>`;
+                
+                // 포인트 추가
+                userData.points += 5;
+                updateStats();
+                saveUserData();
+                
+            } catch (error) {
+                console.error('AI 질문 오류:', error);
+                
+                // 할당량 초과 또는 API 오류 시 대체 응답 제공
+                const errorMessage = error.message || '';
+                const isQuotaError = errorMessage.includes('quota') || errorMessage.includes('billing') || errorMessage.includes('exceeded');
+                
+                if (isQuotaError) {
+                    // 할당량 초과 시 시뮬레이션 모드로 전환
+                    answerText.innerHTML = `<div style="color: var(--warning); margin-bottom: 15px;">
+                        <p><strong>⚠️ OpenAI API 할당량 초과</strong></p>
+                        <p style="font-size: 0.9em;">API 할당량이 소진되어 대체 모드로 답변을 제공합니다.</p>
+                        <p style="font-size: 0.85em; margin-top: 10px;">💡 <a href="https://platform.openai.com/account/billing" target="_blank" style="color: var(--primary);">OpenAI 결제 페이지</a>에서 할당량을 확인하거나, 잠시 후 다시 시도해주세요.</p>
+                    </div>
+                    <div style="border-top: 2px solid var(--bg-light); padding-top: 15px; margin-top: 15px;">
+                        <div style="font-weight: bold; color: var(--primary); margin-bottom: 10px;">🤖 대체 답변:</div>
+                        <div style="white-space: pre-wrap; line-height: 1.8;">${generateAIAnswer(article, question)}</div>
+                    </div>`;
+                } else {
+                    // 기타 오류
+                    answerText.innerHTML = `<div style="color: var(--danger); margin-bottom: 15px;">
+                        <p><strong>오류가 발생했습니다:</strong></p>
+                        <p>${error.message}</p>
+                        <p style="margin-top: 10px; font-size: 0.9em;">대체 모드로 답변을 제공합니다.</p>
+                    </div>
+                    <div style="border-top: 2px solid var(--bg-light); padding-top: 15px; margin-top: 15px;">
+                        <div style="font-weight: bold; color: var(--primary); margin-bottom: 10px;">🤖 대체 답변:</div>
+                        <div style="white-space: pre-wrap; line-height: 1.8;">${generateAIAnswer(article, question)}</div>
+                    </div>`;
+                }
+                
+                // 포인트 추가 (대체 모드에서도)
+                userData.points += 3;
+                updateStats();
+                saveUserData();
+            }
+        }
+
+        // AI 답변 생성 (시뮬레이션 - API 실패 시 사용)
+        function generateAIAnswer(article, question) {
+            const questionLower = question.toLowerCase();
+            const content = article.originalContent || article.original?.content || article.easy?.content || '';
+            const title = article.title;
+            const category = getCategoryName(article.category);
+            
+            // 질문 유형에 따라 다른 답변 생성
+            if (questionLower.includes('요약') || questionLower.includes('주요 내용') || questionLower.includes('summary') || questionLower.includes('무엇') || questionLower.includes('what')) {
+                return `📰 "${title}" 기사의 주요 내용을 요약해드리겠습니다:
+
+${article.summary || content.substring(0, 300) + '...'}
+
+이 기사는 ${category} 분야의 뉴스로, ${content.length}자 분량의 내용을 담고 있습니다. 
+
+💡 학습 팁:
+- 각 문장을 천천히 읽으며 구조를 파악해보세요
+- 모르는 단어는 마우스를 올려 뜻을 확인하세요
+- 퀴즈를 풀어 이해도를 확인해보세요`;
+            } else if (questionLower.includes('어휘') || questionLower.includes('단어') || questionLower.includes('vocabulary') || questionLower.includes('단어장')) {
+                const words = article.words || [];
+                const wordList = words.slice(0, 8).map(w => `• **${w.word}**: ${w.meaning}\n  예문: ${w.example}`).join('\n\n');
+                return `📚 "${title}" 기사에서 중요한 어휘를 설명해드리겠습니다:
+
+${wordList || '이 기사에서 추출된 주요 어휘 정보가 없습니다.'}
+
+💡 학습 팁:
+- 단어에 마우스를 올리면 뜻을 확인할 수 있습니다
+- 단어를 클릭하면 단어장에 저장되어 복습할 수 있습니다
+- 복습 카드 섹션에서 저장한 단어들을 반복 학습하세요`;
+            } else if (questionLower.includes('배경') || questionLower.includes('관련') || questionLower.includes('context') || questionLower.includes('배경지식')) {
+                return `🌍 "${title}" 기사와 관련된 배경지식을 알려드리겠습니다:
+
+이 기사는 **${category}** 분야의 최신 뉴스입니다. ${category} 관련 뉴스를 읽으면서 다음과 같은 점을 주목하시면 좋습니다:
+
+📌 주요 포인트:
+1. **키워드와 전문 용어**: 뉴스에서 자주 사용되는 표현들을 익히세요
+2. **시사성**: 현재 상황과의 연관성을 파악하세요
+3. **다양한 관점**: 같은 사건도 다른 관점에서 해석될 수 있습니다
+
+이 기사를 통해 ${category} 분야의 영어 표현과 어휘를 학습할 수 있습니다.`;
+            } else if (questionLower.includes('문법') || questionLower.includes('grammar') || questionLower.includes('구조')) {
+                return `📖 "${title}" 기사에서 사용된 주요 문법 패턴을 설명해드리겠습니다:
+
+뉴스 기사에서는 다음과 같은 문법 패턴이 자주 사용됩니다:
+
+1. **수동태 (Passive Voice)**
+   - 예: "It is reported that..." → "보고되기를..."
+   - 객관적인 톤을 위해 사용됩니다
+
+2. **관계대명사**
+   - 복잡한 정보를 연결할 때 사용
+   - 예: "The company, which announced..."
+
+3. **현재완료형 (Present Perfect)**
+   - 최근 일어난 사건을 설명할 때 사용
+   - 예: "has increased", "have reported"
+
+4. **조건문**
+   - 가능성이나 조건을 표현할 때 사용
+   - 예: "If...", "When..."
+
+💡 이 기사를 읽으면서 이러한 패턴들을 찾아보시면 문법 실력 향상에 도움이 됩니다!`;
+            } else if (questionLower.includes('의미') || questionLower.includes('meaning') || questionLower.includes('뜻')) {
+                return `💬 "${title}" 기사의 의미를 설명해드리겠습니다:
+
+**기사 핵심 내용:**
+${article.summary || content.substring(0, 200) + '...'}
+
+**주요 포인트:**
+- 이 기사는 ${category} 분야의 최신 소식입니다
+- ${content.length}자 분량의 상세한 내용을 담고 있습니다
+- 뉴스 기사 특성상 객관적이고 사실 중심으로 작성되었습니다
+
+**학습 방법:**
+1. 제목과 요약을 먼저 읽어 전체 맥락을 파악하세요
+2. 모르는 단어는 마우스를 올려 뜻을 확인하세요
+3. 쉬운 버전으로 읽어보고 원문과 비교해보세요
+4. 퀴즈를 풀어 이해도를 확인하세요`;
+            } else {
+                // 일반적인 답변
+                return `💬 "${title}" 기사에 대한 질문에 답변드리겠습니다:
+
+**질문하신 내용:** "${question}"
+
+**답변:**
+
+이 기사는 ${category} 분야의 뉴스로, ${article.summary || '다양한 정보를 담고 있습니다'}. 
+
+기사의 핵심 내용을 이해하시려면:
+
+1. **제목과 요약을 먼저 읽어보세요** - 전체 맥락 파악
+2. **모르는 단어는 마우스를 올려 확인하세요** - 어휘 학습
+3. **쉬운 버전으로 읽어보세요** - 한국어 번역과 함께
+4. **퀴즈를 풀어보세요** - 이해도 확인
+
+더 구체적인 질문을 해주시면 더 자세히 답변해드릴 수 있습니다!
+
+💡 질문 예시:
+- "이 기사의 주요 내용을 요약해줘"
+- "이 기사에서 사용된 어휘를 설명해줘"
+- "이 기사와 관련된 배경지식을 알려줘"
+- "이 기사에서 사용된 문법을 설명해줘"`;
+            }
+        }
+
+        // 북마크 사이드바
+        function toggleBookmarkSidebar() {
+            document.getElementById('bookmarkSidebar').classList.toggle('show');
+            updateBookmarkList();
+        }
+
+        // 북마크 리스트 업데이트
+        function updateBookmarkList() {
+            const list = document.getElementById('bookmarkList');
+            list.innerHTML = '';
+            
+            if (userData.bookmarkedWords.size === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--text-light); padding: 20px;">북마크한 단어가 없습니다.</p>';
+                return;
+            }
+            
+            Array.from(userData.bookmarkedWords.entries()).forEach(([word, data]) => {
+                const item = document.createElement('div');
+                item.className = 'vocab-item';
+                item.style.cursor = 'pointer';
+                item.innerHTML = `
+                    <div class="vocab-word">${word}</div>
+                    <div class="vocab-meaning">${data.meaning}</div>
+                    <div style="font-size: 0.8em; color: var(--text-light); margin-top: 5px;">${data.example}</div>
+                `;
+                item.onclick = () => {
+                    userData.bookmarkedWords.delete(word);
+                    updateBookmarkList();
+                    updateReviewCards();
+                    updateStats();
+                    saveUserData();
+                    displayArticles(); // 기사 다시 로드하여 북마크 제거 반영
+                };
+                list.appendChild(item);
+            });
+        }
+
+        // 복습 카드 업데이트
+        function updateReviewCards() {
+            const container = document.getElementById('reviewCards');
+            container.innerHTML = '';
+            
+            if (userData.bookmarkedWords.size === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-light); padding: 40px;">복습할 단어가 없습니다. 뉴스를 읽으며 단어를 북마크해보세요!</p>';
+                return;
+            }
+            
+            Array.from(userData.bookmarkedWords.entries()).forEach(([word, data]) => {
+                const card = document.createElement('div');
+                card.className = 'review-card';
+                card.innerHTML = `
+                    <div class="card-front">
+                        <div class="card-word">${word}</div>
+                        <div style="color: var(--text-light); font-size: 0.9em;">클릭하여 뜻 보기</div>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-word">${word}</div>
+                        <div class="card-meaning">${data.meaning}</div>
+                        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #B0D4E8; color: var(--text-light); font-size: 0.9em;">
+                            예문: ${data.example}
+                        </div>
+                    </div>
+                `;
+                
+                card.onclick = () => {
+                    card.classList.toggle('flipped');
+                };
+                
+                container.appendChild(card);
+            });
+        }
+
+        // 리포트 업데이트
+        function updateReport() {
+            // 학습한 단어 수
+            const learnedWordsCount = userData.bookmarkedWords.size;
+            document.getElementById('totalWordsCount').textContent = learnedWordsCount;
+            const wordsProgress = Math.min((learnedWordsCount / 100) * 100, 100);
+            document.getElementById('wordsProgress').style.width = wordsProgress + '%';
+            document.getElementById('wordsProgress').textContent = Math.round(wordsProgress) + '%';
+            
+            // 평균 점수
+            if (userData.quizScores.length > 0) {
+                const avg = userData.quizScores.reduce((sum, q) => sum + q.score, 0) / userData.quizScores.length;
+                document.getElementById('avgScore').textContent = Math.round(avg) + '%';
+            }
+            
+            // 읽은 기사 수 (이번 주)
+            const weekAgo = new Date();
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            const weeklyArticles = userData.readArticles.filter(article => {
+                const articleDate = new Date(article.date || article);
+                return articleDate >= weekAgo;
+            });
+            document.getElementById('readArticles').textContent = weeklyArticles.length;
+            
+            // 주간 차트
+            updateWeeklyChart();
+            
+            // 월간 리포트 업데이트
+            updateMonthlyReport();
+            
+            // 배지 체크
+            checkAndAwardBadges();
+        }
+        
+        // 월간 리포트 업데이트
+        function updateMonthlyReport() {
+            const now = new Date();
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            
+            // 이번 달 읽은 기사
+            const monthlyArticles = userData.readArticles.filter(article => {
+                const articleDate = new Date(article.date || article);
+                return articleDate >= monthStart;
+            });
+            document.getElementById('monthlyArticles').textContent = monthlyArticles.length;
+            
+            // 이번 달 학습한 단어 (이번 달에 북마크한 단어)
+            const monthlyWords = Array.from(userData.bookmarkedWords.entries()).filter(([word, data]) => {
+                const bookmarkDate = data.bookmarkedDate ? new Date(data.bookmarkedDate) : new Date(0);
+                return bookmarkDate >= monthStart;
+            });
+            document.getElementById('monthlyWords').textContent = monthlyWords.length;
+            
+            // 이번 달 평균 퀴즈 점수
+            const monthlyScores = userData.quizScores.filter(score => {
+                const scoreDate = new Date(score.date);
+                return scoreDate >= monthStart;
+            });
+            if (monthlyScores.length > 0) {
+                const avg = monthlyScores.reduce((sum, q) => sum + q.score, 0) / monthlyScores.length;
+                document.getElementById('monthlyScore').textContent = Math.round(avg) + '%';
+            } else {
+                document.getElementById('monthlyScore').textContent = '0%';
+            }
+            
+            // 월간 차트
+            updateMonthlyChart();
+        }
+        
+        // 월간 차트 업데이트
+        function updateMonthlyChart() {
+            const chart = document.getElementById('monthlyChart');
+            if (!chart) return;
+            
+            chart.innerHTML = '';
+            const now = new Date();
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            const monthlyData = [];
+            
+            for (let day = 1; day <= Math.min(daysInMonth, now.getDate()); day++) {
+                const date = new Date(now.getFullYear(), now.getMonth(), day);
+                const dateStr = date.toDateString();
+                
+                const dayScores = userData.quizScores.filter(q => {
+                    const qDate = new Date(q.date).toDateString();
+                    return qDate === dateStr;
+                });
+                
+                const avg = dayScores.length > 0 
+                    ? dayScores.reduce((sum, q) => sum + q.score, 0) / dayScores.length 
+                    : 0;
+                
+                monthlyData.push({
+                    day: day,
+                    score: avg,
+                    count: dayScores.length
+                });
+            }
+            
+            const maxScore = Math.max(...monthlyData.map(d => d.score), 100);
+            
+            monthlyData.forEach(data => {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                const height = maxScore > 0 ? (data.score / maxScore) * 100 : 0;
+                bar.style.height = height + '%';
+                bar.style.minHeight = '20px';
+                
+                const label = document.createElement('div');
+                label.className = 'chart-label';
+                label.textContent = data.day;
+                bar.appendChild(label);
+                
+                bar.title = `${data.day}일: ${Math.round(data.score)}% (${data.count}개 퀴즈)`;
+                
+                chart.appendChild(bar);
+            });
+        }
+        
+        // 리포트 기간 전환
+        function showReportPeriod(period) {
+            const weeklyReport = document.getElementById('weekly-report');
+            const monthlyReport = document.getElementById('monthly-report');
+            const weeklyBtn = document.getElementById('weeklyReportBtn');
+            const monthlyBtn = document.getElementById('monthlyReportBtn');
+            
+            if (period === 'weekly') {
+                weeklyReport.style.display = 'block';
+                monthlyReport.style.display = 'none';
+                weeklyBtn.classList.add('active');
+                monthlyBtn.classList.remove('active');
+            } else {
+                weeklyReport.style.display = 'none';
+                monthlyReport.style.display = 'block';
+                weeklyBtn.classList.remove('active');
+                monthlyBtn.classList.add('active');
+                updateMonthlyReport();
+            }
+        }
+        
+        // 월간 리포트 저장
+        function saveMonthlyReport() {
+            const now = new Date();
+            const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            
+            const report = {
+                month: monthKey,
+                articles: parseInt(document.getElementById('monthlyArticles').textContent) || 0,
+                words: parseInt(document.getElementById('monthlyWords').textContent) || 0,
+                avgScore: parseInt(document.getElementById('monthlyScore').textContent) || 0,
+                savedAt: new Date().toISOString()
+            };
+            
+            if (!userData.monthlyReports) {
+                userData.monthlyReports = [];
+            }
+            
+            // 같은 달 리포트가 있으면 업데이트, 없으면 추가
+            const existingIndex = userData.monthlyReports.findIndex(r => r.month === monthKey);
+            if (existingIndex >= 0) {
+                userData.monthlyReports[existingIndex] = report;
+            } else {
+                userData.monthlyReports.push(report);
+            }
+            
+            saveUserData();
+            renderSavedReports();
+            alert('월간 리포트가 저장되었습니다!');
+        }
+        
+        // 저장된 리포트 표시
+        function renderSavedReports() {
+            const container = document.getElementById('savedReports');
+            if (!container || !userData.monthlyReports || userData.monthlyReports.length === 0) {
+                if (container) container.innerHTML = '<p style="color: var(--text-light);">저장된 리포트가 없습니다.</p>';
+                return;
+            }
+            
+            container.innerHTML = '<h4 style="margin-bottom: 10px; color: var(--primary);">저장된 리포트:</h4>';
+            userData.monthlyReports.sort((a, b) => b.month.localeCompare(a.month)).forEach(report => {
+                const reportDiv = document.createElement('div');
+                reportDiv.style.cssText = 'background: var(--bg-light); padding: 15px; border-radius: 10px; margin-bottom: 10px;';
+                reportDiv.innerHTML = `
+                    <div style="font-weight: bold; color: var(--primary); margin-bottom: 8px;">${report.month}</div>
+                    <div style="display: flex; gap: 15px; font-size: 0.9em; color: var(--text-light);">
+                        <span>📰 ${report.articles}개 기사</span>
+                        <span>📚 ${report.words}개 단어</span>
+                        <span>🎯 ${report.avgScore}% 점수</span>
+                    </div>
+                `;
+                container.appendChild(reportDiv);
+            });
+        }
+
+        // 주간 차트 업데이트
+        function updateWeeklyChart() {
+            const chart = document.getElementById('weeklyChart');
+            chart.innerHTML = '';
+            
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+            const today = new Date();
+            const weeklyData = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toDateString();
+                
+                const dayScores = userData.quizScores.filter(q => {
+                    const qDate = new Date(q.date).toDateString();
+                    return qDate === dateStr;
+                });
+                
+                const avg = dayScores.length > 0 
+                    ? dayScores.reduce((sum, q) => sum + q.score, 0) / dayScores.length 
+                    : 0;
+                
+                weeklyData.push({
+                    day: days[date.getDay()],
+                    score: avg,
+                    count: dayScores.length
+                });
+            }
+            
+            const maxScore = Math.max(...weeklyData.map(d => d.score), 100);
+            
+            weeklyData.forEach(data => {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                const height = maxScore > 0 ? (data.score / maxScore) * 100 : 0;
+                bar.style.height = height + '%';
+                bar.style.minHeight = '20px';
+                
+                const label = document.createElement('div');
+                label.className = 'chart-label';
+                label.textContent = data.day;
+                bar.appendChild(label);
+                
+                bar.title = `${data.day}: ${Math.round(data.score)}% (${data.count}개 퀴즈)`;
+                
+                chart.appendChild(bar);
+            });
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
+        }
+
+        function getDiscussionCategories() {
+            return Array.from(new Set(newsData.map(article => article.category)));
+        }
+
+        function ensureDiscussionData() {
+            if (!userData.discussionThreads || typeof userData.discussionThreads !== 'object') {
+                userData.discussionThreads = {};
+            }
+
+            // 기사별 토론 데이터 초기화
+            newsData.forEach(article => {
+                const articleId = article.id.toString();
+                if (!Array.isArray(userData.discussionThreads[articleId])) {
+                    userData.discussionThreads[articleId] = [];
+                }
+            });
+        }
+
+        function renderDiscussionArticles() {
+            const select = document.getElementById('discussionArticleSelect');
+            if (!select) return;
+
+            select.innerHTML = '<option value="">기사를 선택하세요...</option>';
+            
+            newsData.forEach(article => {
+                const option = document.createElement('option');
+                option.value = article.id;
+                option.textContent = `${article.title} (${getCategoryName(article.category)})`;
+                select.appendChild(option);
+            });
+        }
+
+        function setDiscussionArticle(articleId) {
+            if (!articleId || articleId === '') {
+                currentDiscussionArticleId = null;
+                document.getElementById('selectedArticleInfo').style.display = 'none';
+                document.getElementById('discussionInput').disabled = true;
+                document.getElementById('discussionSubmitBtn').disabled = true;
+                document.getElementById('discussionComments').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                        <div style="font-size: 2em; margin-bottom: 10px;">💬</div>
+                        <p>위에서 토론할 기사를 선택해주세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            currentDiscussionArticleId = parseInt(articleId);
+            const article = newsData.find(a => a.id === currentDiscussionArticleId);
+            
+            if (!article) {
+                alert('기사를 찾을 수 없습니다.');
+                return;
+            }
+
+            // 선택된 기사 정보 표시
+            const infoDiv = document.getElementById('selectedArticleInfo');
+            const titleDiv = document.getElementById('selectedArticleTitle');
+            const categoryDiv = document.getElementById('selectedArticleCategory');
+            
+            titleDiv.textContent = article.title;
+            categoryDiv.textContent = `📂 ${getCategoryName(article.category)} · ${article.date}`;
+            infoDiv.style.display = 'block';
+
+            // 입력 필드 활성화
+            document.getElementById('discussionInput').disabled = false;
+            document.getElementById('discussionSubmitBtn').disabled = false;
+            document.getElementById('discussionInput').placeholder = `"${article.title}" 기사에 대한 의견이나 질문을 남겨보세요...`;
+
+            // 토론 댓글 표시
+            renderDiscussionComments();
+        }
+
+        function openArticleDiscussion(articleId) {
+            showSection('discuss');
+            const select = document.getElementById('discussionArticleSelect');
+            if (select) {
+                select.value = articleId;
+                setDiscussionArticle(articleId);
+            }
+            setTimeout(() => {
+                const input = document.getElementById('discussionInput');
+                if (input) {
+                    input.focus();
+                }
+            }, 100);
+        }
+
+        function createCommentElement(comment, articleId, depth = 0) {
+            const element = document.createElement('div');
+            element.className = 'comment' + (depth > 0 ? ' reply' : '');
+            element.dataset.commentId = comment.id;
+            element.dataset.articleId = articleId;
+
+            const meta = document.createElement('div');
+            meta.className = 'comment-meta';
+            meta.innerHTML = `
+                <strong>${comment.author || '익명 사용자'}</strong>
+                <span>·</span>
+                <span>${formatCommentDate(comment.date)}</span>
+            `;
+
+            const text = document.createElement('div');
+            text.className = 'comment-text';
+            text.textContent = comment.text;
+
+            const actions = document.createElement('div');
+            actions.className = 'comment-actions';
+            actions.innerHTML = `
+                <button class="reaction-btn" data-action="like" data-comment-id="${comment.id}" data-article-id="${articleId}">
+                    👍 <span>${comment.likes || 0}</span>
+                </button>
+                <button class="reaction-btn" data-action="dislike" data-comment-id="${comment.id}" data-article-id="${articleId}">
+                    👎 <span>${comment.dislikes || 0}</span>
+                </button>
+            `;
+
+            const replyButton = document.createElement('button');
+            replyButton.className = 'reaction-btn';
+            replyButton.dataset.action = 'reply';
+            replyButton.dataset.commentId = comment.id;
+            replyButton.dataset.articleId = articleId;
+            replyButton.textContent = '💬 답글';
+            actions.appendChild(replyButton);
+
+            element.appendChild(meta);
+            element.appendChild(text);
+            element.appendChild(actions);
+
+            const repliesContainer = document.createElement('div');
+            repliesContainer.className = 'comment-replies';
+
+            if (Array.isArray(comment.replies) && comment.replies.length > 0) {
+                comment.replies.forEach(reply => {
+                    repliesContainer.appendChild(createCommentElement(reply, articleId, depth + 1));
+                });
+            }
+
+            element.appendChild(repliesContainer);
+            return element;
+        }
+
+        function renderDiscussionComments() {
+            const container = document.getElementById('discussionComments');
+            if (!container) return;
+
+            if (!currentDiscussionArticleId) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                        <div style="font-size: 2em; margin-bottom: 10px;">💬</div>
+                        <p>위에서 토론할 기사를 선택해주세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            const articleId = currentDiscussionArticleId.toString();
+            const comments = userData.discussionThreads[articleId] || [];
+
+            if (comments.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'comment-empty';
+                empty.textContent = '첫 번째 댓글을 남겨보세요!';
+                container.appendChild(empty);
+                return;
+            }
+
+            comments.forEach(comment => {
+                container.appendChild(createCommentElement(comment, articleId));
+            });
+        }
+
+        function createCommentObject(text) {
+            return {
+                id: generateId(),
+                author: '익명 사용자',
+                text,
+                date: new Date().toISOString(),
+                likes: 0,
+                dislikes: 0,
+                replies: []
+            };
+        }
+
+        function addDiscussionComment(articleId, text) {
+            const articleIdStr = articleId.toString();
+            if (!Array.isArray(userData.discussionThreads[articleIdStr])) {
+                userData.discussionThreads[articleIdStr] = [];
+            }
+            const comment = createCommentObject(text);
+            userData.discussionThreads[articleIdStr].unshift(comment);
+            saveUserData();
+            renderDiscussionComments();
+        }
+
+        function findCommentRecursive(list, commentId) {
+            for (const comment of list) {
+                if (comment.id === commentId) {
+                    return comment;
+                }
+                if (Array.isArray(comment.replies)) {
+                    const found = findCommentRecursive(comment.replies, commentId);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        function findCommentInArticle(articleId, commentId) {
+            const articleIdStr = articleId.toString();
+            const comments = userData.discussionThreads[articleIdStr] || [];
+            return findCommentRecursive(comments, commentId);
+        }
+
+        function updateCommentReactions(articleId, commentId, type) {
+            const comment = findCommentInArticle(articleId, commentId);
+            if (!comment) return;
+
+            if (type === 'like') {
+                comment.likes = (comment.likes || 0) + 1;
+            } else if (type === 'dislike') {
+                comment.dislikes = (comment.dislikes || 0) + 1;
+            }
+
+            saveUserData();
+            renderDiscussionComments();
+        }
+
+        function addReplyToComment(articleId, parentId, replyComment) {
+            const parent = findCommentInArticle(articleId, parentId);
+            if (!parent) return false;
+
+            if (!Array.isArray(parent.replies)) {
+                parent.replies = [];
+            }
+            parent.replies.push(replyComment);
+            return true;
+        }
+
+        function toggleReplyForm(commentElement, articleId, commentId) {
+            if (!commentElement) return;
+
+            const existingForm = commentElement.querySelector('.reply-form');
+            if (existingForm) {
+                existingForm.remove();
+                return;
+            }
+
+            const form = document.createElement('div');
+            form.className = 'reply-form';
+
+            const textarea = document.createElement('textarea');
+            textarea.placeholder = '답글을 입력해주세요...';
+
+            const submitBtn = document.createElement('button');
+            submitBtn.type = 'button';
+            submitBtn.textContent = '답글 등록';
+
+            submitBtn.addEventListener('click', () => {
+                const replyText = textarea.value.trim();
+                if (!replyText) {
+                    alert('답글을 입력해주세요.');
+                    return;
+                }
+
+                const replyComment = createCommentObject(replyText);
+                if (addReplyToComment(articleId, commentId, replyComment)) {
+                    userData.points += 2;
+                    updateStats();
+                    saveUserData();
+                    renderDiscussionComments();
+                }
+            });
+
+            form.appendChild(textarea);
+            form.appendChild(submitBtn);
+            commentElement.appendChild(form);
+            textarea.focus();
+        }
+
+        function postComment() {
+            const input = document.getElementById('discussionInput');
+            if (!input) return;
+
+            const text = input.value.trim();
+            if (!text) {
+                alert('댓글을 입력해주세요.');
+                return;
+            }
+
+            if (!currentDiscussionArticleId) {
+                alert('토론할 기사를 먼저 선택해주세요.');
+                return;
+            }
+
+            addDiscussionComment(currentDiscussionArticleId, text);
+            input.value = '';
+
+            userData.points += 5;
+            updateStats();
+            saveUserData();
+        }
+
+        function formatCommentDate(dateString) {
+            const date = new Date(dateString);
+            if (Number.isNaN(date.getTime())) return '-';
+            return date.toLocaleString('ko-KR', {
+                dateStyle: 'short',
+                timeStyle: 'short'
+            });
+        }
+
+        function handleDiscussionAction(event) {
+            const target = event.target.closest('[data-action]');
+            if (!target) return;
+
+            const action = target.dataset.action;
+            const commentId = target.dataset.commentId;
+            const articleId = target.dataset.articleId;
+
+            if (!commentId || !articleId) return;
+
+            if (action === 'like' || action === 'dislike') {
+                updateCommentReactions(parseInt(articleId), commentId, action);
+            } else if (action === 'reply') {
+                const commentElement = target.closest('.comment');
+                toggleReplyForm(commentElement, parseInt(articleId), commentId);
+            }
+        }
+
+        function setupDiscussionSection() {
+            ensureDiscussionData();
+            renderDiscussionArticles();
+
+            const commentsContainer = document.getElementById('discussionComments');
+            if (commentsContainer) {
+                commentsContainer.addEventListener('click', handleDiscussionAction);
+            }
+        }
+
+        // 통계 업데이트
+        function updateStats() {
+            document.getElementById('totalPoints').textContent = userData.points;
+            document.getElementById('streakDays').textContent = userData.streakDays;
+            document.getElementById('learnedWords').textContent = userData.bookmarkedWords.size;
+            
+            // 레벨 계산 (포인트 기반)
+            const newLevel = Math.floor(userData.points / 500) + 1;
+            if (newLevel > userData.level) {
+                userData.level = newLevel;
+                alert(`🎉 레벨 업! 레벨 ${userData.level} 달성!`);
+            }
+            
+            // 게임화: 연속 학습 보상
+            if (userData.streakDays > 0 && userData.streakDays % 7 === 0) {
+                userData.points += 100; // 7일 연속 학습 보너스
+                saveUserData();
+            }
+            
+            // 구독 아이콘 업데이트
+            updateSubscriptionIcons();
+        }
+        
+        // 배지 체크 및 수여
+        function checkAndAwardBadges() {
+            if (!userData.badges) userData.badges = [];
+            
+            const badges = [
+                { id: 'first_article', name: '첫 기사', icon: '📰', condition: () => userData.readArticles.length >= 1 },
+                { id: 'first_word', name: '첫 단어', icon: '📚', condition: () => userData.bookmarkedWords.size >= 1 },
+                { id: 'first_quiz', name: '첫 퀴즈', icon: '🎯', condition: () => userData.quizScores.length >= 1 },
+                { id: 'week_streak', name: '일주일 연속', icon: '🔥', condition: () => userData.streakDays >= 7 },
+                { id: 'month_streak', name: '한 달 연속', icon: '⭐', condition: () => userData.streakDays >= 30 },
+                { id: 'word_master', name: '단어 마스터', icon: '📖', condition: () => userData.bookmarkedWords.size >= 100 },
+                { id: 'quiz_master', name: '퀴즈 마스터', icon: '🏆', condition: () => userData.quizScores.length >= 50 },
+                { id: 'perfect_score', name: '만점 달성', icon: '💯', condition: () => userData.quizScores.some(q => q.score === 100) }
+            ];
+            
+            badges.forEach(badge => {
+                if (!userData.badges.includes(badge.id) && badge.condition()) {
+                    userData.badges.push(badge.id);
+                    showBadgeNotification(badge);
+                    saveUserData();
+                }
+            });
+            
+            renderBadges();
+        }
+        
+        // 배지 알림 표시
+        function showBadgeNotification(badge) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--primary), var(--secondary));
+                color: white;
+                padding: 20px;
+                border-radius: 15px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                z-index: 10000;
+                animation: slideIn 0.5s ease-out;
+            `;
+            notification.innerHTML = `
+                <div style="font-size: 2em; text-align: center; margin-bottom: 10px;">${badge.icon}</div>
+                <div style="font-weight: bold; text-align: center;">배지 획득!</div>
+                <div style="text-align: center; margin-top: 5px;">${badge.name}</div>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.5s ease-out';
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+        
+        // 배지 렌더링
+        function renderBadges() {
+            const container = document.getElementById('badgesContainer');
+            if (!container) return;
+            
+            if (!userData.badges || userData.badges.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-light); width: 100%; text-align: center;">아직 배지가 없습니다.</p>';
+                return;
+            }
+            
+            const badgeData = {
+                'first_article': { name: '첫 기사', icon: '📰' },
+                'first_word': { name: '첫 단어', icon: '📚' },
+                'first_quiz': { name: '첫 퀴즈', icon: '🎯' },
+                'week_streak': { name: '일주일 연속', icon: '🔥' },
+                'month_streak': { name: '한 달 연속', icon: '⭐' },
+                'word_master': { name: '단어 마스터', icon: '📖' },
+                'quiz_master': { name: '퀴즈 마스터', icon: '🏆' },
+                'perfect_score': { name: '만점 달성', icon: '💯' }
+            };
+            
+            container.innerHTML = '';
+            userData.badges.forEach(badgeId => {
+                const badge = badgeData[badgeId];
+                if (!badge) return;
+                
+                const badgeDiv = document.createElement('div');
+                badgeDiv.style.cssText = `
+                    background: linear-gradient(135deg, var(--primary), var(--secondary));
+                    color: white;
+                    padding: 15px;
+                    border-radius: 10px;
+                    text-align: center;
+                    min-width: 100px;
+                `;
+                badgeDiv.innerHTML = `
+                    <div style="font-size: 2em; margin-bottom: 5px;">${badge.icon}</div>
+                    <div style="font-size: 0.9em; font-weight: bold;">${badge.name}</div>
+                `;
+                container.appendChild(badgeDiv);
+            });
+        }
+        
+        // AI 추천 기사 가져오기 (window 등록 전에 정의되어야 함)
+        function getRecommendedArticles() {
+            const recommendedSection = document.getElementById('recommendedArticles');
+            const recommendedList = document.getElementById('recommendedArticlesList');
+            
+            if (!recommendedSection || !recommendedList) {
+                console.error('추천 기사 섹션을 찾을 수 없습니다.');
+                return;
+            }
+            
+            // 로딩 표시
+            recommendedList.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-light);">⏳ 추천 기사를 분석하는 중...</div>';
+            recommendedSection.style.display = 'block';
+            
+            // 뉴스 데이터가 없으면 먼저 불러오기
+            if (!newsData || newsData.length === 0) {
+                recommendedList.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-light);">📰 뉴스를 먼저 불러와주세요.</div>';
+                return;
+            }
+            
+            // 추천 로직: 사용자의 학습 패턴 분석
+            const readArticleIds = userData.readArticles || [];
+            const subscriptions = userData.subscriptions || [];
+            const userLevel = userData.level || 1;
+            
+            // 1. 읽지 않은 기사만 필터링
+            let candidates = newsData.filter(article => !readArticleIds.includes(article.id));
+            
+            // 2. 구독한 카테고리 우선
+            let recommended = [];
+            if (subscriptions.length > 0) {
+                const subscribedArticles = candidates.filter(a => subscriptions.includes(a.category));
+                const otherArticles = candidates.filter(a => !subscriptions.includes(a.category));
+                recommended = [...subscribedArticles, ...otherArticles];
+            } else {
+                recommended = candidates;
+            }
+            
+            // 3. 최대 5개 추천
+            recommended = recommended.slice(0, 5);
+            
+            // 결과 표시
+            if (recommended.length === 0) {
+                recommendedList.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--text-light);">
+                        <div style="font-size: 2em; margin-bottom: 10px;">📚</div>
+                        <p>모든 기사를 읽으셨네요! 새로운 뉴스를 불러와주세요.</p>
+                        <button onclick="fetchRealNews()" style="margin-top: 10px; padding: 8px 16px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            🔄 새 뉴스 불러오기
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 추천 기사 목록 렌더링
+            recommendedList.innerHTML = '';
+            recommended.forEach((article, index) => {
+                const articleDiv = document.createElement('div');
+                articleDiv.style.cssText = 'padding: 15px; background: var(--bg-light); border-radius: 8px; border-left: 4px solid var(--primary); cursor: pointer; transition: transform 0.2s;';
+                articleDiv.onmouseover = function() { this.style.transform = 'translateX(5px)'; };
+                articleDiv.onmouseout = function() { this.style.transform = 'translateX(0)'; };
+                articleDiv.onclick = function() { 
+                    showArticle(article.id);
+                    document.getElementById('articles-section').scrollIntoView({ behavior: 'smooth' });
+                };
+                
+                const categoryNames = {
+                    'tech': '기술',
+                    'business': '비즈니스',
+                    'env': '환경',
+                    'health': '건강',
+                    'sports': '스포츠'
+                };
+                
+                articleDiv.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                        <div style="flex: 1;">
+                            <div style="font-size: 0.85em; color: var(--primary); font-weight: bold; margin-bottom: 5px;">
+                                ${index + 1}. ${categoryNames[article.category] || article.category}
+                            </div>
+                            <div style="font-weight: bold; color: var(--text-dark); margin-bottom: 5px; font-size: 1em;">
+                                ${article.title}
+                            </div>
+                            <div style="font-size: 0.85em; color: var(--text-light); line-height: 1.4;">
+                                ${article.summary || article.description || ''}
+                            </div>
+                        </div>
+                        <div style="margin-left: 10px; font-size: 1.5em;">👉</div>
+                    </div>
+                `;
+                
+                recommendedList.appendChild(articleDiv);
+            });
+            
+            // 추천 이유 표시
+            const reasonDiv = document.createElement('div');
+            reasonDiv.style.cssText = 'margin-top: 15px; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; font-size: 0.9em;';
+            
+            let reason = '🎯 ';
+            if (subscriptions.length > 0) {
+                reason += `구독한 주제(${subscriptions.length}개)와 학습 패턴을 분석하여 추천했습니다.`;
+            } else {
+                reason += '다양한 주제의 기사를 추천했습니다.';
+            }
+            if (readArticleIds.length > 0) {
+                reason += ` (이미 ${readArticleIds.length}개 기사 읽음)`;
+            }
+            
+            reasonDiv.textContent = reason;
+            recommendedList.appendChild(reasonDiv);
+        }
+        
+        // 함수 정의 직후 window에 등록 (즉시 등록)
+        if (typeof window !== 'undefined') {
+            window.getRecommendedArticles = getRecommendedArticles;
+        }
+        
+        // 구독 관리 모달 표시
+        function showSubscriptionManager() {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+            `;
+            
+            const categories = ['technology', 'business', 'environment', 'health', 'sports'];
+            if (!userData.subscriptions) userData.subscriptions = [];
+            
+            modal.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                    <h2 style="color: var(--primary); margin-bottom: 20px;">⭐ 주제별 구독 관리</h2>
+                    <p style="color: var(--text-light); margin-bottom: 20px;">관심 있는 주제를 구독하여 맞춤 피드를 받아보세요.</p>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        ${categories.map(cat => {
+                            const isSubscribed = userData.subscriptions.includes(cat);
+                            return `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: var(--bg-light); border-radius: 10px;">
+                                    <div>
+                                        <strong>${getCategoryName(cat)}</strong>
+                                        <div style="font-size: 0.9em; color: var(--text-light);">${getCategoryName(cat)} 관련 뉴스를 우선적으로 표시합니다</div>
+                                    </div>
+                                    <button onclick="toggleSubscription('${cat}')" style="
+                                        padding: 8px 16px;
+                                        border: none;
+                                        border-radius: 8px;
+                                        background: ${isSubscribed ? 'var(--success)' : 'var(--primary)'};
+                                        color: white;
+                                        cursor: pointer;
+                                        font-weight: bold;
+                                    ">${isSubscribed ? '✓ 구독 중' : '구독하기'}</button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <button onclick="this.closest('div[style*=\"position: fixed\"]').remove()" style="
+                        width: 100%;
+                        margin-top: 20px;
+                        padding: 12px;
+                        background: var(--secondary);
+                        color: white;
+                        border: none;
+                        border-radius: 10px;
+                        cursor: pointer;
+                        font-weight: bold;
+                    ">닫기</button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            modal.onclick = (e) => {
+                if (e.target === modal) modal.remove();
+            };
+        }
+        
+        // 구독 아이콘 업데이트
+        function updateSubscriptionIcons() {
+            if (!userData.subscriptions) return;
+            
+            const categories = ['tech', 'business', 'env', 'health', 'sports'];
+            const categoryMap = {
+                'technology': 'tech',
+                'business': 'business',
+                'environment': 'env',
+                'health': 'health',
+                'sports': 'sports'
+            };
+            
+            categories.forEach(cat => {
+                const iconId = `${cat}-sub-icon`;
+                const icon = document.getElementById(iconId);
+                if (icon) {
+                    const category = Object.keys(categoryMap).find(k => categoryMap[k] === cat);
+                    if (userData.subscriptions.includes(category)) {
+                        icon.textContent = '⭐';
+                    } else {
+                        icon.textContent = '📰';
+                    }
+                }
+            });
+        }
+
+        // 카테고리 이름
+        function getCategoryName(category) {
+            const names = {
+                'technology': '기술',
+                'business': '비즈니스',
+                'environment': '환경',
+                'health': '건강',
+                'sports': '스포츠'
+            };
+            return names[category] || category;
+        }
+
+        // 모든 주요 함수를 전역으로 등록 (디버깅용)
+        window.fetchRealNews = fetchRealNews;
+        window.showApiKeySettings = showApiKeySettings;
+        window.saveApiKeyFromInput = saveApiKeyFromInput;
+        window.hideApiKeySection = hideApiKeySection;
+        window.filterArticles = filterArticles;
+        window.setDifficulty = setDifficulty;
+        window.showSection = showSection;
+        window.showReportPeriod = showReportPeriod;
+        window.saveMonthlyReport = saveMonthlyReport;
+        window.showSubscriptionManager = showSubscriptionManager;
+        window.toggleSubscription = toggleSubscription;
+        window.showOriginalArticle = showOriginalArticle;
+        window.closeOriginalArticle = closeOriginalArticle;
+        window.openArticleAI = openArticleAI;
+        window.askArticleQuestion = askArticleQuestion;
+        // getRecommendedArticles 함수 등록 (이미 위에서 등록했지만 중복 등록으로 확실하게)
+        if (typeof getRecommendedArticles !== 'undefined') {
+            window.getRecommendedArticles = getRecommendedArticles;
+        } else {
+            console.error('❌ getRecommendedArticles 함수를 찾을 수 없습니다.');
+        }
+        window.showArticleAndScroll = showArticleAndScroll;
+        window.saveOpenAIKey = saveOpenAIKey;
+        
+        console.log('✅ 스크립트 로드 완료!');
+        console.log('✅ 모든 함수가 전역으로 등록되었습니다.');
+        console.log('✅ fetchRealNews 함수 타입:', typeof fetchRealNews);
+        console.log('📰 페이지 초기화 시작...');
+
+        // 초기화 실행
+        try {
+            init();
+            console.log('✅ 초기화 완료!');
+        } catch (error) {
+            console.error('❌ 초기화 오류:', error);
+        }
+    </script>
+</body>
+</html>
